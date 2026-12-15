@@ -15,6 +15,8 @@ RUN pip install --no-cache-dir -r requirements.txt \
     && install -d -m 0700 -o 10001 -g 10001 /var/lib/wirequarry
 COPY backend/wirequarry ./backend/wirequarry
 COPY --from=frontend /build/dist ./frontend/dist
+# Keep application code readable by the runtime user even after a private checkout.
+RUN chmod -R a+rX /app/backend /app/frontend/dist
 ENV PYTHONPATH=/app/backend WIREQUARRY_DATA_DIR=/var/lib/wirequarry
 USER 10001:10001
 EXPOSE 8765
