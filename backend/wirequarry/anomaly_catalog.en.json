@@ -1,0 +1,870 @@
+{
+  "L2-001": {
+    "name": "ARP address conflict",
+    "description": "Multiple MAC addresses are observed for the same IP"
+  },
+  "L2-002": {
+    "name": "Gratuitous ARP flood",
+    "description": "Too many gratuitous ARP packets in a short period"
+  },
+  "L2-003": {
+    "name": "ARP broadcast storm",
+    "description": "Unusually high ARP broadcast volume"
+  },
+  "L2-006": {
+    "name": "MAC spoofing",
+    "description": "A device's MAC address changed"
+  },
+  "L2-007": {
+    "name": "Broadcast storm",
+    "description": "Broadcast packets exceed 20% of traffic from one source MAC"
+  },
+  "L2-008": {
+    "name": "Multicast storm",
+    "description": "More than 10,000 multicast packets from one source MAC in 10 seconds"
+  },
+  "L2-010": {
+    "name": "VLAN hopping signal",
+    "description": "Double-tagged 802.1Q packet"
+  },
+  "L2-011": {
+    "name": "STP manipulation",
+    "description": "BPDU flood or a change of root bridge"
+  },
+  "L2-012": {
+    "name": "LLMNR/NBT-NS poisoning",
+    "description": "High volume of LLMNR or NBT-NS responses"
+  },
+  "L2-014": {
+    "name": "Rogue DHCP offer",
+    "description": "Unexpected DHCP OFFER"
+  },
+  "L2-016": {
+    "name": "Locally administered MAC address",
+    "description": "The source MAC address has the locally administered bit set"
+  },
+  "L2-017": {
+    "name": "Randomized MAC address",
+    "description": "Randomly generated MAC address detected"
+  },
+  "L2-018": {
+    "name": "Multiple IPs for one MAC",
+    "description": "The same MAC address was associated with multiple IP addresses"
+  },
+  "L2-019": {
+    "name": "Excessive ARP requests",
+    "description": "High ARP request rate"
+  },
+  "L2-020": {
+    "name": "Excessive ARP replies",
+    "description": "High ARP reply rate"
+  },
+  "RECON-001": {
+    "name": "Port scan",
+    "description": "SYN packets to at least 20 distinct endpoints in 10 seconds"
+  },
+  "RECON-002": {
+    "name": "SYN burst",
+    "description": "At least 150 SYN packets to a small set of targets in 10 seconds"
+  },
+  "RECON-003": {
+    "name": "FIN scan",
+    "description": "Port scanning with the FIN flag"
+  },
+  "RECON-004": {
+    "name": "NULL scan",
+    "description": "No TCP flags are set"
+  },
+  "RECON-005": {
+    "name": "XMAS scan",
+    "description": "FIN, PSH and URG flags are set together"
+  },
+  "RECON-006": {
+    "name": "ACK scan",
+    "description": "Only the ACK flag is set"
+  },
+  "RECON-007": {
+    "name": "UDP port scan",
+    "description": "Many UDP packets sent to distinct ports"
+  },
+  "RECON-008": {
+    "name": "Ping sweep",
+    "description": "Many ICMP echo packets within a subnet"
+  },
+  "RECON-009": {
+    "name": "TCP connect scan",
+    "description": "Many successful or failed TCP connections"
+  },
+  "RECON-010": {
+    "name": "Low-and-Slow scan",
+    "description": "Low-frequency scanning over a long period"
+  },
+  "RECON-011": {
+    "name": "SMB enumeration",
+    "description": "A server-service share enumeration request was observed over SMB2"
+  },
+  "RECON-012": {
+    "name": "NetBIOS scan",
+    "description": "High volume of NetBIOS queries"
+  },
+  "RECON-013": {
+    "name": "SNMP walk",
+    "description": "Large SNMP walk"
+  },
+  "RECON-014": {
+    "name": "Banner grabbing",
+    "description": "Collection of service banners"
+  },
+  "RECON-015": {
+    "name": "Service discovery",
+    "description": "Probes across several service protocols"
+  },
+  "RECON-016": {
+    "name": "High-Frequency ICMP",
+    "description": "Unusually high ICMP echo rate"
+  },
+  "RECON-017": {
+    "name": "Traceroute anomaly",
+    "description": "A sequence of low TTL values"
+  },
+  "RECON-018": {
+    "name": "DNS zone transfer",
+    "description": "AXFR or IXFR transfer attempt"
+  },
+  "RECON-019": {
+    "name": "Subnet scan",
+    "description": "Connections to all hosts in a /24 subnet"
+  },
+  "RECON-020": {
+    "name": "Excessive RST responses",
+    "description": "High proportion of RST packets"
+  },
+  "DNS-001": {
+    "name": "DNS tunneling signal",
+    "description": "Long DNS labels or a high query rate"
+  },
+  "DNS-002": {
+    "name": "Long DNS label",
+    "description": "DNS label with 40 or more characters"
+  },
+  "DNS-003": {
+    "name": "High-Entropy DNS query",
+    "description": "The DNS name has high entropy"
+  },
+  "DNS-004": {
+    "name": "DNS tunneling via TXT",
+    "description": "Excessive TXT record queries"
+  },
+  "DNS-005": {
+    "name": "Excessive NXDOMAIN responses",
+    "description": "High proportion of NXDOMAIN responses"
+  },
+  "DNS-006": {
+    "name": "DNS flood",
+    "description": "Excessive DNS queries per second"
+  },
+  "DNS-008": {
+    "name": "DNSSEC validation failure",
+    "description": "Repeated DNSSEC errors"
+  },
+  "DNS-009": {
+    "name": "DNS rebinding",
+    "description": "Rapid IP changes for the same domain"
+  },
+  "DNS-010": {
+    "name": "Subdomain burst",
+    "description": "More than 100 distinct child names under the same parent domain were queried"
+  },
+  "DNS-011": {
+    "name": "DoH anomaly",
+    "description": "Unusual DNS-over-HTTPS traffic"
+  },
+  "DNS-012": {
+    "name": "DoT anomaly",
+    "description": "Unusual DNS-over-TLS traffic"
+  },
+  "DNS-014": {
+    "name": "DGA-Like domain",
+    "description": "Pattern consistent with a domain generation algorithm"
+  },
+  "DNS-015": {
+    "name": "Short DNS TTL",
+    "description": "Unusually short DNS TTL"
+  },
+  "DNS-016": {
+    "name": "Excessive SRV queries",
+    "description": "High volume of SRV record queries"
+  },
+  "DNS-017": {
+    "name": "Excessive PTR queries",
+    "description": "High volume of PTR record queries"
+  },
+  "DNS-018": {
+    "name": "CNAME chain anomaly",
+    "description": "A single DNS response contains an acyclic chain of more than five CNAME records"
+  },
+  "DNS-019": {
+    "name": "Fast-Flux DNS",
+    "description": "A DNS name’s low-TTL address set changed more than five times"
+  },
+  "DNS-020": {
+    "name": "Wildcard DNS abuse",
+    "description": "Responses to random subdomains"
+  },
+  "AUTH-001": {
+    "name": "Plaintext authentication",
+    "description": "HTTP Basic, FTP or Telnet authentication"
+  },
+  "AUTH-002": {
+    "name": "HTTP basic authentication",
+    "description": "Authorization header specifies the Basic scheme"
+  },
+  "AUTH-003": {
+    "name": "Plaintext FTP login",
+    "description": "FTP USER and PASS commands in plaintext"
+  },
+  "AUTH-004": {
+    "name": "Telnet login",
+    "description": "Signs of Telnet authentication"
+  },
+  "AUTH-005": {
+    "name": "Plaintext POP3 login",
+    "description": "POP3 USER and PASS commands in plaintext"
+  },
+  "AUTH-006": {
+    "name": "Plaintext IMAP login",
+    "description": "IMAP LOGIN command in plaintext"
+  },
+  "AUTH-007": {
+    "name": "Plaintext SMTP authentication",
+    "description": "SMTP AUTH PLAIN"
+  },
+  "AUTH-010": {
+    "name": "FTP brute force",
+    "description": "Many failed FTP logins in a short period"
+  },
+  "AUTH-011": {
+    "name": "Telnet brute force",
+    "description": "Many failed Telnet logins in a short period"
+  },
+  "AUTH-012": {
+    "name": "HTTP login brute force",
+    "description": "High rate of HTTP form login attempts"
+  },
+  "AUTH-014": {
+    "name": "Kerberoasting",
+    "description": "Anomalous Kerberos TGS requests"
+  },
+  "AUTH-015": {
+    "name": "NTLM relay signal",
+    "description": "Anomalous NTLM authentication flow"
+  },
+  "EXF-001": {
+    "name": "High outbound data volume",
+    "description": "Outbound data threshold exceeded within 10 seconds"
+  },
+  "EXF-002": {
+    "name": "High overnight transfer volume",
+    "description": "High upload volume outside business hours"
+  },
+  "EXF-003": {
+    "name": "Upload over an encrypted channel",
+    "description": "High upload volume over TLS or SSH"
+  },
+  "EXF-004": {
+    "name": "Exfiltration over DNS",
+    "description": "Unusual DNS query payload"
+  },
+  "EXF-005": {
+    "name": "ICMP tunneling",
+    "description": "Data carried in ICMP payloads"
+  },
+  "EXF-006": {
+    "name": "Large HTTP POST",
+    "description": "Unusually large POST body"
+  },
+  "EXF-007": {
+    "name": "Repeated uploads to one destination",
+    "description": "Sustained uploads to the same destination"
+  },
+  "EXF-008": {
+    "name": "FTP upload anomaly",
+    "description": "Unusual FTP STOR activity"
+  },
+  "EXF-009": {
+    "name": "Bulk SMTP transfer",
+    "description": "Multiple large messages sent over SMTP"
+  },
+  "EXF-010": {
+    "name": "Large SSH transfer",
+    "description": "High outbound volume through an SSH tunnel"
+  },
+  "EXF-011": {
+    "name": "Upload to an unknown destination",
+    "description": "Encrypted upload to a new destination"
+  },
+  "EXF-012": {
+    "name": "External data transfer over SMB",
+    "description": "SMB transfer to an external IP address"
+  },
+  "EXF-014": {
+    "name": "Compressed archive in outbound traffic",
+    "description": "ZIP or RAR signature at the start of a cleartext outbound packet payload"
+  },
+  "EXF-015": {
+    "name": "High-Entropy payload",
+    "description": "Payload entropy of 7.5 or higher"
+  },
+  "EXF-016": {
+    "name": "Large Base64 payload",
+    "description": "Large volume of Base64-encoded data"
+  },
+  "EXF-017": {
+    "name": "Unknown protocol",
+    "description": "Traffic uses a nonstandard protocol"
+  },
+  "EXF-018": {
+    "name": "Outbound Fan-Out",
+    "description": "Data sent from one source to several destinations"
+  },
+  "EXF-019": {
+    "name": "Bandwidth spike",
+    "description": "Unusual increase in bandwidth usage"
+  },
+  "C2-001": {
+    "name": "Periodic beacon",
+    "description": "Connections at fixed intervals"
+  },
+  "C2-002": {
+    "name": "Low-and-Slow beacon",
+    "description": "Infrequent but regular connections"
+  },
+  "C2-003": {
+    "name": "Jittered beacon",
+    "description": "Regular connections with timing jitter"
+  },
+  "C2-004": {
+    "name": "Known C2 ports",
+    "description": "Traffic on ports associated with command and control"
+  },
+  "C2-006": {
+    "name": "Small-Packet flood",
+    "description": "Sustained stream of small packets"
+  },
+  "C2-007": {
+    "name": "Repeated connections to an unknown server",
+    "description": "Repeated connections to a new server"
+  },
+  "C2-008": {
+    "name": "DNS beacon",
+    "description": "DNS queries at fixed intervals"
+  },
+  "C2-009": {
+    "name": "ICMP beacon",
+    "description": "ICMP traffic at fixed intervals"
+  },
+  "C2-010": {
+    "name": "Fixed-Size HTTPS beacon",
+    "description": "Fixed-size HTTPS packets"
+  },
+  "C2-011": {
+    "name": "Consistent connection intervals",
+    "description": "Unusually regular timing between connections"
+  },
+  "C2-014": {
+    "name": "Single destination port",
+    "description": "Repeated connections to the same port"
+  },
+  "C2-015": {
+    "name": "Dormant activity resumed",
+    "description": "New activity after a long inactive period"
+  },
+  "C2-018": {
+    "name": "Fast-Flux IP changes",
+    "description": "Rapid IP changes for the same domain"
+  },
+  "C2-019": {
+    "name": "Repeated JA3 fingerprint",
+    "description": "The same JA3 fingerprint is repeatedly observed"
+  },
+  "C2-020": {
+    "name": "Short-Lived connections",
+    "description": "Repeated connections with very short lifetimes"
+  },
+  "PROTO-001": {
+    "name": "WireGuard anomaly",
+    "description": "Unusual WireGuard traffic"
+  },
+  "PROTO-002": {
+    "name": "QUIC anomaly",
+    "description": "Unusual QUIC traffic"
+  },
+  "PROTO-003": {
+    "name": "SSH on a nonstandard port",
+    "description": "An SSH identification banner was observed without either endpoint using port 22"
+  },
+  "PROTO-004": {
+    "name": "HTTP on a nonstandard port",
+    "description": "HTTP traffic on a port other than 80"
+  },
+  "PROTO-005": {
+    "name": "HTTPS on a nonstandard port",
+    "description": "HTTPS traffic on a port other than 443"
+  },
+  "PROTO-006": {
+    "name": "External SMB traffic",
+    "description": "SMB traffic to an external IP address"
+  },
+  "PROTO-007": {
+    "name": "External RDP traffic",
+    "description": "RDP traffic to an external IP address"
+  },
+  "PROTO-008": {
+    "name": "External Telnet traffic",
+    "description": "Telnet traffic to an external IP address"
+  },
+  "PROTO-009": {
+    "name": "External FTP traffic",
+    "description": "FTP traffic to an external IP address"
+  },
+  "PROTO-010": {
+    "name": "External VNC traffic",
+    "description": "VNC traffic to an external IP address"
+  },
+  "PROTO-011": {
+    "name": "External MSSQL traffic",
+    "description": "MSSQL traffic to an external IP address"
+  },
+  "PROTO-012": {
+    "name": "External MySQL traffic",
+    "description": "MySQL traffic to an external IP address"
+  },
+  "PROTO-013": {
+    "name": "External PostgreSQL traffic",
+    "description": "PostgreSQL traffic to an external IP address"
+  },
+  "PROTO-014": {
+    "name": "External Redis traffic",
+    "description": "Redis traffic to an external IP address"
+  },
+  "PROTO-015": {
+    "name": "External MongoDB traffic",
+    "description": "MongoDB traffic to an external IP address"
+  },
+  "PROTO-016": {
+    "name": "External Elasticsearch traffic",
+    "description": "Elasticsearch traffic to an external IP address"
+  },
+  "PROTO-017": {
+    "name": "External LDAP traffic",
+    "description": "LDAP traffic to an external IP address"
+  },
+  "PROTO-018": {
+    "name": "SSDP/UPnP anomaly",
+    "description": "Unusual SSDP or UPnP traffic"
+  },
+  "PROTO-019": {
+    "name": "mDNS anomaly",
+    "description": "Unusual mDNS announcement"
+  },
+  "PROTO-020": {
+    "name": "NTP anomaly",
+    "description": "Unusual NTP traffic"
+  },
+  "DOS-001": {
+    "name": "SYN flood",
+    "description": "More than 10,000 SYNs and a SYN-ACK rate below 10% were observed for the destination in 10 seconds"
+  },
+  "DOS-002": {
+    "name": "UDP flood",
+    "description": "Excessive UDP packet rate"
+  },
+  "DOS-003": {
+    "name": "ICMP flood",
+    "description": "Excessive ICMP packet rate"
+  },
+  "DOS-004": {
+    "name": "HTTP flood",
+    "description": "Excessive HTTP request rate"
+  },
+  "DOS-005": {
+    "name": "Slowloris",
+    "description": "Unusually slow HTTP connections"
+  },
+  "DOS-006": {
+    "name": "Ping of death",
+    "description": "Oversized ICMP packet"
+  },
+  "DOS-007": {
+    "name": "Smurf attack",
+    "description": "Broadcast ICMP responses"
+  },
+  "DOS-008": {
+    "name": "DNS amplification",
+    "description": "Signs of DNS amplification"
+  },
+  "DOS-009": {
+    "name": "NTP amplification",
+    "description": "NTP monlist amplification"
+  },
+  "DOS-010": {
+    "name": "SSDP amplification",
+    "description": "Signs of SSDP amplification"
+  },
+  "DOS-011": {
+    "name": "Memcached amplification",
+    "description": "Signs of Memcached amplification"
+  },
+  "DOS-013": {
+    "name": "Connection exhaustion",
+    "description": "Too many simultaneous connections"
+  },
+  "DOS-014": {
+    "name": "Excessive Half-Open connections",
+    "description": "High volume of incomplete TCP connections"
+  },
+  "DOS-015": {
+    "name": "Fragment flood",
+    "description": "Excessive IP fragments"
+  },
+  "LAT-001": {
+    "name": "SMB lateral movement",
+    "description": "SMB traffic to multiple internal systems"
+  },
+  "LAT-002": {
+    "name": "RDP lateral movement",
+    "description": "RDP traffic to multiple internal systems"
+  },
+  "LAT-003": {
+    "name": "SSH lateral movement",
+    "description": "SSH traffic to multiple internal systems"
+  },
+  "LAT-004": {
+    "name": "WMI lateral movement",
+    "description": "Signs of lateral movement over WMI"
+  },
+  "LAT-005": {
+    "name": "WinRM lateral movement",
+    "description": "Signs of lateral movement over WinRM"
+  },
+  "LAT-006": {
+    "name": "PsExec signal",
+    "description": "Traffic consistent with the PsExec service"
+  },
+  "LAT-007": {
+    "name": "SMB administrative share",
+    "description": "Access to an administrative share such as C$ or ADMIN$"
+  },
+  "LAT-011": {
+    "name": "DCOM anomaly",
+    "description": "Unusual DCOM activity"
+  },
+  "LAT-012": {
+    "name": "Internal port scan",
+    "description": "Port scanning on the internal network"
+  },
+  "LAT-013": {
+    "name": "Internal brute force",
+    "description": "Repeated internal authentication attempts"
+  },
+  "LAT-014": {
+    "name": "Internal DNS tunneling",
+    "description": "DNS tunneling within the internal network"
+  },
+  "LAT-015": {
+    "name": "Excessive internal ICMP",
+    "description": "Excessive ICMP traffic within the internal network"
+  },
+  "TLS-001": {
+    "name": "Self-Signed certificate",
+    "description": "A self-signed TLS certificate was presented"
+  },
+  "TLS-002": {
+    "name": "Expired certificate",
+    "description": "An expired TLS certificate was presented"
+  },
+  "TLS-004": {
+    "name": "Weak TLS version",
+    "description": "TLS 1.0 or 1.1 is in use"
+  },
+  "TLS-005": {
+    "name": "Weak cipher suite",
+    "description": "RC4, DES or 3DES cipher suite"
+  },
+  "TLS-006": {
+    "name": "SNI mismatch",
+    "description": "SNI and certificate common name differ"
+  },
+  "TLS-007": {
+    "name": "Empty SNI",
+    "description": "A complete TLS ClientHello does not contain a server name"
+  },
+  "TLS-010": {
+    "name": "Renegotiation flood",
+    "description": "Excessive TLS renegotiations"
+  },
+  "TLS-011": {
+    "name": "Certificate common name anomaly",
+    "description": "Unexpected certificate common name format"
+  },
+  "TLS-012": {
+    "name": "Wildcard certificate abuse",
+    "description": "Overly broad wildcard certificate"
+  },
+  "TLS-013": {
+    "name": "Multiple SNI values in one connection",
+    "description": "Several SNI values within one connection"
+  },
+  "TLS-014": {
+    "name": "TLS handshake failures",
+    "description": "High TLS handshake failure rate"
+  },
+  "TLS-015": {
+    "name": "Short-Lived certificate",
+    "description": "TLS certificate with a very short validity period"
+  },
+  "HTTP-001": {
+    "name": "Suspicious User-Agent",
+    "description": "Unknown or suspicious User-Agent"
+  },
+  "HTTP-002": {
+    "name": "Missing User-Agent",
+    "description": "The User-Agent header is absent"
+  },
+  "HTTP-003": {
+    "name": "Known scanning tool",
+    "description": "User-Agent identifies a known scanning tool"
+  },
+  "HTTP-004": {
+    "name": "Excessively long URL",
+    "description": "URL with 2,000 or more characters"
+  },
+  "HTTP-005": {
+    "name": "SQL injection signal",
+    "description": "Traffic matches a SQL injection pattern"
+  },
+  "HTTP-006": {
+    "name": "Cross-Site scripting signal",
+    "description": "Payload matches a cross-site scripting pattern"
+  },
+  "HTTP-007": {
+    "name": "Path traversal signal",
+    "description": "Traffic contains a parent-directory traversal pattern"
+  },
+  "HTTP-008": {
+    "name": "Command injection signal",
+    "description": "Traffic matches a command injection pattern"
+  },
+  "HTTP-009": {
+    "name": "High-Entropy GET parameter",
+    "description": "High entropy in a GET parameter"
+  },
+  "HTTP-010": {
+    "name": "High rate of HTTP 500 responses",
+    "description": "Unusually high proportion of HTTP 500 responses"
+  },
+  "HTTP-011": {
+    "name": "High rate of HTTP 401/403 responses",
+    "description": "Unusually high proportion of 401 or 403 responses"
+  },
+  "HTTP-012": {
+    "name": "High rate of HTTP 404 responses",
+    "description": "Unusually high proportion of 404 responses that may indicate fuzzing"
+  },
+  "HTTP-013": {
+    "name": "Unknown HTTP method",
+    "description": "Nonstandard HTTP request method"
+  },
+  "HTTP-014": {
+    "name": "Oversized HTTP headers",
+    "description": "Unusually large HTTP headers"
+  },
+  "HTTP-015": {
+    "name": "Oversized cookie",
+    "description": "Unusually large HTTP cookie"
+  },
+  "DHCP-002": {
+    "name": "DHCP starvation",
+    "description": "DHCP address pool exhaustion"
+  },
+  "DHCP-003": {
+    "name": "Excessive DHCP Discover messages",
+    "description": "High rate of DHCP Discover messages"
+  },
+  "DHCP-004": {
+    "name": "Excessive DHCP NAK messages",
+    "description": "High rate of DHCP NAK messages"
+  },
+  "DHCP-005": {
+    "name": "Unknown DHCP option",
+    "description": "Nonstandard DHCP option"
+  },
+  "DHCP-006": {
+    "name": "Hostname anomaly",
+    "description": "Suspicious hostname format"
+  },
+  "DHCP-007": {
+    "name": "IP address conflict",
+    "description": "Conflicting DHCP IP address assignments"
+  },
+  "DHCP-008": {
+    "name": "Different hostnames for one MAC",
+    "description": "The same MAC address has two different hostnames"
+  },
+  "ICMP-001": {
+    "name": "Excessive ICMP Echo",
+    "description": "High ICMP echo rate"
+  },
+  "ICMP-002": {
+    "name": "ICMP payload anomaly",
+    "description": "Suspicious ICMP payload"
+  },
+  "ICMP-003": {
+    "name": "Large ICMP packet",
+    "description": "ICMP packet of 1,500 bytes or more"
+  },
+  "ICMP-004": {
+    "name": "ICMP tunneling",
+    "description": "Traffic matches an ICMP tunneling pattern"
+  },
+  "ICMP-005": {
+    "name": "Unknown ICMP type",
+    "description": "Nonstandard ICMP message type"
+  },
+  "ICMP-006": {
+    "name": "ICMP redirect",
+    "description": "An ICMP redirect packet was observed"
+  },
+  "ICMP-007": {
+    "name": "Excessive destination unreachable messages",
+    "description": "High rate of ICMP Destination Unreachable messages"
+  },
+  "ICMP-008": {
+    "name": "Fragmented ICMP",
+    "description": "A fragmented ICMP packet was observed"
+  },
+  "IOT-001": {
+    "name": "MQTT anomaly",
+    "description": "Unusual MQTT activity"
+  },
+  "IOT-002": {
+    "name": "CoAP anomaly",
+    "description": "Unusual CoAP traffic"
+  },
+  "IOT-003": {
+    "name": "Modbus write",
+    "description": "Modbus write command"
+  },
+  "IOT-004": {
+    "name": "BACnet anomaly",
+    "description": "Unusual BACnet traffic"
+  },
+  "IOT-005": {
+    "name": "Zigbee anomaly",
+    "description": "Unusual Zigbee traffic"
+  },
+  "IOT-006": {
+    "name": "External IoT traffic",
+    "description": "An IoT device communicates with an external destination"
+  },
+  "IOT-007": {
+    "name": "IoT traffic on a suspicious port",
+    "description": "An IoT device uses a suspicious port"
+  },
+  "IOT-008": {
+    "name": "High IoT upload volume",
+    "description": "An IoT device uploads an unusually large volume of data"
+  },
+  "IOT-009": {
+    "name": "SCADA write command",
+    "description": "SCADA write command"
+  },
+  "IOT-010": {
+    "name": "Firmware download anomaly",
+    "description": "Unusual firmware download"
+  },
+  "ENC-001": {
+    "name": "Encrypted traffic increase",
+    "description": "Sudden increase in encrypted traffic"
+  },
+  "ENC-002": {
+    "name": "Encrypted traffic decrease",
+    "description": "Sudden decrease in encrypted traffic"
+  },
+  "ENC-003": {
+    "name": "New encrypted destination",
+    "description": "Encrypted traffic to an unknown destination"
+  },
+  "ENC-004": {
+    "name": "High-Entropy outbound traffic",
+    "description": "High entropy in outbound data"
+  },
+  "ENC-005": {
+    "name": "Fixed-Size encrypted packets",
+    "description": "Encrypted packets with a fixed size"
+  },
+  "ENC-007": {
+    "name": "Unknown encrypted port",
+    "description": "TLS traffic on an unknown port"
+  },
+  "ENC-008": {
+    "name": "Encrypted beacon pattern",
+    "description": "Periodic beacon in encrypted traffic"
+  },
+  "ENC-009": {
+    "name": "Tor-Like tunneling",
+    "description": "Traffic resembles Tor"
+  },
+  "ENC-010": {
+    "name": "VPN-Like tunnel",
+    "description": "Traffic resembles a VPN tunnel"
+  },
+  "VOL-001": {
+    "name": "Traffic spike",
+    "description": "Sudden increase in total traffic"
+  },
+  "VOL-002": {
+    "name": "Excessive traffic from one device",
+    "description": "Unusually high traffic volume from a single device"
+  },
+  "VOL-004": {
+    "name": "Unusual packet size",
+    "description": "Unusual packet size distribution"
+  },
+  "VOL-005": {
+    "name": "High share of small packets",
+    "description": "Frames of 96 bytes or fewer exceed 80% for the source"
+  },
+  "VOL-006": {
+    "name": "High share of large packets",
+    "description": "Frames of 1,400 bytes or more exceed 50% for the source"
+  },
+  "VOL-007": {
+    "name": "High share of empty packets",
+    "description": "More than 90% of the source’s complete TCP or UDP packets carry no payload"
+  },
+  "VOL-008": {
+    "name": "Excessive RST packets",
+    "description": "More than 30% of the source’s TCP packets carry the RST flag"
+  },
+  "VOL-009": {
+    "name": "Excessive FIN packets",
+    "description": "More than 30% of the source’s TCP packets carry the FIN flag"
+  },
+  "VOL-010": {
+    "name": "TCP flag anomaly",
+    "description": "Unusual combination of TCP flags"
+  },
+  "MISC-001": {
+    "name": "Unknown protocol anomaly",
+    "description": "Nonstandard protocol detected"
+  },
+  "MITRE-001": {
+    "name": "Internal HTTP proxy use",
+    "description": "Repeated plaintext HTTP CONNECT requests between a local client and local proxy."
+  },
+  "MITRE-002": {
+    "name": "External HTTP proxy use",
+    "description": "Repeated plaintext HTTP CONNECT requests from a local client to a public proxy."
+  }
+}

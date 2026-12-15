@@ -1,0 +1,63 @@
+name: wirequarry
+
+services:
+  database:
+    image: wirequarry-postgres:17
+    build:
+      context: .
+      dockerfile: docker/postgres.Dockerfile
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD: ${WIREQUARRY_POSTGRES_ADMIN_PASSWORD:-}
+      WIREQUARRY_POSTGRES_PASSWORD: ${WIREQUARRY_POSTGRES_PASSWORD:-}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "wirequarry", "-d", "wirequarry"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  app:
+    image: wirequarry:local
+    build: .
+    depends_on:
+      database:
+        condition: service_healthy
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: [/tmp]
+    environment:
+      WIREQUARRY_DATABASE_URL: postgresql+psycopg://wirequarry:${WIREQUARRY_POSTGRES_PASSWORD:-}@database:5432/wirequarry
+      WIREQUARRY_CONTAINER_LOOPBACK: "1"
+      WIREQUARRY_HOSTLIST_AUTO: ${WIREQUARRY_HOSTLIST_AUTO:-1}
+      WIREQUARRY_HOSTLIST_NETWORK: ${WIREQUARRY_HOSTLIST_NETWORK:-1}
+      WIREQUARRY_ADMIN_PASSWORD:
+      WIREQUARRY_PREPARE_SAMPLE:
+      WIREQUARRY_PUBLIC_URL:
+      WIREQUARRY_SMTP_HOST:
+      WIREQUARRY_SMTP_PORT:
+      WIREQUARRY_SMTP_MODE:
+      WIREQUARRY_SMTP_FROM:
+      WIREQUARRY_SMTP_USERNAME:
+      WIREQUARRY_SMTP_PASSWORD:
+      WIREQUARRY_SMTP_CA_FILE:
+    volumes:
+      - workspace:/var/lib/wirequarry
+    ports:
+      - 127.0.0.1:${WIREQUARRY_PORT:-8765}:8765
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8765/health', timeout=3).close()"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+    stop_grace_period: 60s
+    restart: unless-stopped
+
+volumes:
+  postgres:
+  workspace:

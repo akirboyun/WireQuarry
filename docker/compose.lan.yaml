@@ -1,0 +1,10 @@
+services:
+  app:
+    environment:
+      WIREQUARRY_TLS_HOST: ${WIREQUARRY_LAN_HOST:?Set the private LAN address in .wirequarry/docker.env}
+    command: ["python", "-m", "uvicorn", "wirequarry.main:app", "--host", "0.0.0.0", "--port", "8765", "--no-proxy-headers", "--ssl-certfile", "/var/lib/wirequarry/tls/wirequarry.crt", "--ssl-keyfile", "/var/lib/wirequarry/tls/wirequarry.key"]
+    ports: !override
+      - 127.0.0.1:${WIREQUARRY_PORT:-8765}:8765
+      - ${WIREQUARRY_LAN_HOST}:${WIREQUARRY_PORT:-8765}:8765
+    healthcheck:
+      test: ["CMD", "python", "-c", "from ssl import create_default_context; from urllib.request import urlopen; urlopen('https://127.0.0.1:8765/health', context=create_default_context(cafile='/var/lib/wirequarry/tls/wirequarry.crt'), timeout=3).close()"]

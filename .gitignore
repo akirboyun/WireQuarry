@@ -1,0 +1,50 @@
+# WireQuarry local settings and secrets
+.wirequarry/
+.env
+.env.*
+*.env
+/secrets/
+credentials.json
+.docker/config.json
+docker/compose.beta.yaml
+compose.override.yaml
+compose.override.yml
+*.key
+*.pem
+*.crt
+*.cer
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.keytab
+
+# Captures and local data
+*.pcap
+*.pcapng
+*.frames
+*.upload
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.sqlite*-wal
+*.sqlite*-shm
+*.db-wal
+*.db-shm
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/playwright-report/
+frontend/test-results/
+
+# macOS
+.DS_Store
+._*

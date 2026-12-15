@@ -1,0 +1,26 @@
+services:
+  database:
+    image: ${WIREQUARRY_INSTALL_POSTGRES_IMAGE:-wirequarry:installed-postgres}
+    environment:
+      POSTGRES_PASSWORD: !reset null
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_admin
+      WIREQUARRY_POSTGRES_PASSWORD: !reset null
+      WIREQUARRY_POSTGRES_PASSWORD_FILE: /run/secrets/postgres_app
+    secrets:
+      - postgres_admin
+      - postgres_app
+
+  app:
+    image: ${WIREQUARRY_INSTALL_APP_IMAGE:-wirequarry:installed-app}
+    environment:
+      WIREQUARRY_DATABASE_URL: !reset null
+      WIREQUARRY_ADMIN_PASSWORD: !reset null
+      WIREQUARRY_POSTGRES_PASSWORD_FILE: /run/secrets/postgres_app
+    secrets:
+      - postgres_app
+
+secrets:
+  postgres_admin:
+    file: ${WIREQUARRY_INSTALL_SECRETS:?Run docker/install.sh}/postgres-admin
+  postgres_app:
+    file: ${WIREQUARRY_INSTALL_SECRETS:?Run docker/install.sh}/postgres-app

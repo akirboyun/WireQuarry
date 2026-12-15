@@ -1,0 +1,2152 @@
+{
+  "GET /auth/me": {
+    "response": {
+      "account": null
+    }
+  },
+  "POST /auth/setup": {
+    "body": {
+      "username": "admin.qa",
+      "email": "admin@example.org",
+      "token": "<setup_token>",
+      "password": "<new_password>",
+      "first_name": "Deniz",
+      "last_name": "Kaya",
+      "locale": "tr"
+    },
+    "response": {
+      "account": {
+        "id": 1,
+        "username": "admin.qa",
+        "role": "admin",
+        "must_change_password": false,
+        "mfa_required": false,
+        "mfa_enabled": false
+      }
+    },
+    "errors": [
+      [
+        409,
+        "İlk kurulum tamamlanmış.",
+        "Initial setup has already finished."
+      ],
+      [
+        403,
+        "Kurulum kodu geçersiz veya süresi dolmuş.",
+        "Use a valid setup code."
+      ]
+    ]
+  },
+  "POST /auth/login": {
+    "body": {
+      "username": "demo.user",
+      "password": "<password>"
+    },
+    "response": {
+      "account": {
+        "id": 2,
+        "username": "demo.user",
+        "role": "user",
+        "must_change_password": false,
+        "mfa_required": false,
+        "mfa_enabled": false
+      }
+    },
+    "errors": [
+      [
+        401,
+        "Kullanıcı adı veya parola yanlış.",
+        "Check the username and password."
+      ],
+      [
+        403,
+        "İkinci doğrulama kodunu girin.",
+        "Supply the second factor in code."
+      ]
+    ]
+  },
+  "POST /auth/logout": {},
+  "POST /auth/password": {
+    "body": {
+      "current_password": "<current_password>",
+      "new_password": "<new_password>"
+    },
+    "response": {
+      "account": {
+        "id": 2,
+        "username": "demo.user",
+        "role": "user",
+        "must_change_password": false,
+        "mfa_required": false,
+        "mfa_enabled": false
+      }
+    },
+    "errors": [
+      [
+        401,
+        "Mevcut parola yanlış.",
+        "Check the current password."
+      ],
+      [
+        422,
+        "Yeni parola mevcut paroladan farklı olmalı.",
+        "Use a different password."
+      ]
+    ]
+  },
+  "POST /auth/password-link": {
+    "body": {
+      "token": "<link_token>",
+      "new_password": "<new_password>"
+    },
+    "errors": [
+      [
+        400,
+        "Parola bağlantısı geçersiz veya süresi dolmuş.",
+        "The password link is invalid or expired."
+      ]
+    ]
+  },
+  "GET /auth/password-policy": {
+    "response": {
+      "minimum": 19,
+      "maximum": 64,
+      "uppercase": true,
+      "lowercase": true,
+      "digit": true,
+      "special": true
+    }
+  },
+  "GET /auth/registration": {
+    "response": {
+      "enabled": true,
+      "require_email_verification": true,
+      "captcha_mode": "off",
+      "captcha_provider": "altcha",
+      "site_key": ""
+    }
+  },
+  "GET /auth/captcha": {
+    "query": {
+      "action": "login"
+    },
+    "response": {
+      "parameters": {
+        "algorithm": "PBKDF2/SHA-256",
+        "cost": 1000
+      },
+      "signature": "<signature>"
+    },
+    "errors": [
+      [
+        404,
+        "Güvenlik doğrulaması başarısız. Tekrar deneyin.",
+        "Check that the built-in CAPTCHA is enabled for this action."
+      ]
+    ]
+  },
+  "POST /auth/register": {
+    "body": {
+      "username": "demo.user",
+      "email": "demo@example.org",
+      "locale": "tr"
+    },
+    "response": null
+  },
+  "POST /auth/register/confirm": {
+    "body": {
+      "token": "<link_token>",
+      "new_password": "<new_password>"
+    }
+  },
+  "GET /auth/filters": {
+    "response": [
+      {
+        "name": "DNS",
+        "query": "DNS",
+        "hidden": false
+      }
+    ]
+  },
+  "PATCH /auth/filters": {
+    "body": {
+      "value": {
+        "name": "DNS",
+        "query": "DNS",
+        "hidden": false
+      }
+    },
+    "response": [
+      {
+        "name": "DNS",
+        "query": "DNS",
+        "hidden": false
+      }
+    ],
+    "errors": [
+      [
+        409,
+        "Bu filtre adı kullanımda.",
+        "Choose a different filter name."
+      ]
+    ]
+  },
+  "PUT /auth/filters": {
+    "body": [
+      {
+        "name": "DNS",
+        "query": "DNS",
+        "hidden": false
+      }
+    ],
+    "response": [
+      {
+        "name": "DNS",
+        "query": "DNS",
+        "hidden": false
+      }
+    ]
+  },
+  "GET /auth/security": {
+    "response": {
+      "enabled": false,
+      "required": false,
+      "recovery_remaining": 0
+    }
+  },
+  "POST /auth/security/enroll": {
+    "body": {
+      "current_password": "<current_password>"
+    },
+    "response": {
+      "secret": "<setup_key>",
+      "qr": "<qr_data_uri>"
+    },
+    "errors": [
+      [
+        409,
+        "İki adımlı doğrulama zaten açık.",
+        "Two-step verification is already enabled."
+      ]
+    ]
+  },
+  "POST /auth/security/confirm": {
+    "body": {
+      "code": "<code>"
+    },
+    "response": {
+      "recovery_codes": [
+        "<recovery_code>"
+      ]
+    },
+    "errors": [
+      [
+        409,
+        "Kurulumun süresi doldu. Yeniden başlatın.",
+        "Restart enrollment after expiry."
+      ]
+    ]
+  },
+  "POST /auth/security/recovery-codes": {
+    "body": {
+      "current_password": "<current_password>",
+      "code": "<code>"
+    },
+    "response": {
+      "recovery_codes": [
+        "<recovery_code>"
+      ]
+    },
+    "errors": [
+      [
+        409,
+        "Önce iki adımlı doğrulamayı açın.",
+        "Enable two-step verification first."
+      ]
+    ]
+  },
+  "POST /auth/security/disable": {
+    "body": {
+      "current_password": "<current_password>",
+      "code": "<code>"
+    },
+    "errors": [
+      [
+        409,
+        "Bu hesapta iki adımlı doğrulama kapatılamaz.",
+        "Two-step verification is required for this account."
+      ]
+    ]
+  },
+  "GET /auth/security/sessions": {
+    "response": [
+      {
+        "id": "<session_reference>",
+        "is_current": true
+      }
+    ]
+  },
+  "DELETE /auth/security/sessions/{reference}": {
+    "errors": [
+      [
+        404,
+        "Başka bir açık oturum bulunamadı.",
+        "Select another active session."
+      ]
+    ]
+  },
+  "GET /auth/users": {
+    "response": [
+      {
+        "id": 2,
+        "username": "demo.user",
+        "role": "user",
+        "must_change_password": false,
+        "mfa_required": false,
+        "mfa_enabled": false,
+        "capture_count": 1,
+        "packet_count": 1000,
+        "active_sessions": 1
+      }
+    ]
+  },
+  "POST /auth/users": {
+    "body": {
+      "username": "invite.qa",
+      "email": "invite@example.org"
+    },
+    "response": {
+      "id": 2,
+      "username": "invite.qa",
+      "role": "user",
+      "must_change_password": true,
+      "password_link": {
+        "token": "<link_token>",
+        "expires_at": 1893456000
+      }
+    },
+    "errors": [
+      [
+        409,
+        "Bu kullanıcı adı kullanımda.",
+        "That username is taken."
+      ]
+    ]
+  },
+  "PATCH /auth/users/{user_id}": {
+    "body": {
+      "first_name": "Deniz",
+      "last_name": "Kaya",
+      "email": "invite@example.org",
+      "organization": "Example",
+      "locale": "tr"
+    },
+    "response": {
+      "first_name": "Deniz",
+      "last_name": "Kaya",
+      "email": "invite@example.org",
+      "organization": "Example",
+      "locale": "tr"
+    },
+    "errors": [
+      [
+        404,
+        "Kullanıcı bulunamadı.",
+        "Check the user ID."
+      ],
+      [
+        403,
+        "E-posta adresini değiştirmek için yönetici parolanızı girin.",
+        "Provide the administrator password to change the email address."
+      ]
+    ]
+  },
+  "DELETE /auth/users/{user_id}": {
+    "body": {
+      "current_password": "<current_password>"
+    },
+    "errors": [
+      [
+        404,
+        "Kullanıcı bulunamadı.",
+        "Check the user ID."
+      ]
+    ]
+  },
+  "POST /auth/users/{user_id}/security": {
+    "body": {
+      "current_password": "<current_password>",
+      "operation": "require_mfa"
+    },
+    "response": {
+      "updated": true
+    },
+    "errors": [
+      [
+        404,
+        "Kullanıcı bulunamadı.",
+        "Check the user ID."
+      ]
+    ]
+  },
+  "GET /auth/users/events": {
+    "response": {
+      "items": [],
+      "has_more": false
+    }
+  },
+  "PUT /auth/users/password-policy": {
+    "body": {
+      "current_password": "<current_password>",
+      "policy": {
+        "minimum": 19,
+        "maximum": 64,
+        "uppercase": true,
+        "lowercase": true,
+        "digit": true,
+        "special": true
+      }
+    },
+    "response": {
+      "minimum": 19,
+      "maximum": 64,
+      "uppercase": true,
+      "lowercase": true,
+      "digit": true,
+      "special": true
+    },
+    "errors": [
+      [
+        403,
+        "Mevcut parola yanlış.",
+        "Check the current password."
+      ]
+    ]
+  },
+  "GET /auth/users/registration": {
+    "response": {
+      "enabled": true,
+      "require_email_verification": true,
+      "captcha_mode": "off",
+      "captcha_provider": "altcha",
+      "site_key": "",
+      "has_secret": false
+    }
+  },
+  "PUT /auth/users/registration": {
+    "body": {
+      "current_password": "<current_password>",
+      "enabled": true,
+      "require_email_verification": true,
+      "captcha_mode": "off",
+      "captcha_provider": "altcha"
+    },
+    "errors": [
+      [
+        403,
+        "Mevcut parola yanlış.",
+        "Check the current password."
+      ],
+      [
+        409,
+        "Kayıtları açmak için SMTP ve genel uygulama adresi gerekli.",
+        "Configure SMTP and the public URL first."
+      ]
+    ]
+  },
+  "GET /auth/users/mail": {
+    "response": {
+      "configured": true,
+      "mode": "tls",
+      "source": "panel"
+    }
+  },
+  "PUT /auth/users/mail": {
+    "body": {
+      "current_password": "<current_password>",
+      "host": "smtp.example.org",
+      "port": 465,
+      "mode": "tls",
+      "sender": "notify@example.org"
+    },
+    "errors": [
+      [
+        403,
+        "Mevcut parola yanlış.",
+        "Check the current password."
+      ],
+      [
+        422,
+        "SMTP parolası kullanıyorsanız kullanıcı adı girin.",
+        "Provide the SMTP username when setting a password."
+      ]
+    ]
+  },
+  "POST /auth/users/mail/test": {
+    "body": {
+      "current_password": "<current_password>",
+      "recipient": "demo@example.org"
+    },
+    "errors": [
+      [
+        403,
+        "Mevcut parola yanlış.",
+        "Check the current password."
+      ],
+      [
+        409,
+        "SMTP yapılandırılmamış.",
+        "Configure SMTP first."
+      ]
+    ]
+  },
+  "POST /auth/users/{user_id}/mail": {
+    "body": {
+      "current_password": "<current_password>"
+    },
+    "errors": [
+      [
+        403,
+        "Mevcut parola yanlış.",
+        "Check the current password."
+      ],
+      [
+        404,
+        "Kullanıcı bulunamadı.",
+        "Check the user ID."
+      ],
+      [
+        409,
+        "SMTP yapılandırılmamış.",
+        "Configure SMTP first."
+      ]
+    ]
+  },
+  "GET /auth/users/{user_id}/captures": {
+    "response": {
+      "items": [
+        {
+          "id": 1,
+          "filename": "demo.pcap",
+          "status": "ready"
+        }
+      ],
+      "has_more": false
+    },
+    "errors": [
+      [
+        404,
+        "Kullanıcı bulunamadı.",
+        "Check the user ID."
+      ]
+    ]
+  },
+  "GET /auth/users/{user_id}/audit": {
+    "response": {
+      "items": [],
+      "has_more": false
+    },
+    "errors": [
+      [
+        404,
+        "Kullanıcı bulunamadı.",
+        "Check the user ID."
+      ]
+    ]
+  },
+  "POST /auth/users/{user_id}/password-link": {
+    "body": {
+      "current_password": "<current_password>"
+    },
+    "response": {
+      "token": "<link_token>",
+      "expires_at": 1893456000
+    },
+    "errors": [
+      [
+        403,
+        "Mevcut parola yanlış.",
+        "Check the current password."
+      ],
+      [
+        404,
+        "Kullanıcı bulunamadı.",
+        "Check the user ID."
+      ]
+    ]
+  },
+  "POST /auth/users/{user_id}/revoke-sessions": {
+    "body": {
+      "current_password": "<current_password>"
+    },
+    "response": {
+      "revoked": 1
+    },
+    "errors": [
+      [
+        404,
+        "Kullanıcı bulunamadı.",
+        "Check the user ID."
+      ]
+    ]
+  },
+  "GET /health": {
+    "response": {
+      "status": "ok"
+    }
+  },
+  "GET /sessions": {
+    "response": [
+      {
+        "id": 1,
+        "filename": "demo.pcap",
+        "status": "ready"
+      }
+    ]
+  },
+  "GET /workspace": {
+    "response": {
+      "sessions": [
+        {
+          "id": 1,
+          "filename": "demo.pcap",
+          "status": "ready"
+        }
+      ],
+      "has_own_capture": true,
+      "tour_seen": true
+    }
+  },
+  "POST /workspace/tour": {},
+  "GET /captures": {
+    "response": [
+      {
+        "id": 1,
+        "filename": "demo.pcap",
+        "status": "ready"
+      }
+    ]
+  },
+  "GET /protocol-rule-presets": {
+    "response": []
+  },
+  "POST /sessions/import": {
+    "response": {
+      "session_id": 1,
+      "status": "importing",
+      "import_metadata": {
+        "filename": "demo.pcap",
+        "file_size": 1024
+      }
+    },
+    "errors": [
+      [
+        415,
+        "Geçersiz PCAP veya PCAPNG başlığı.",
+        "Check the capture file header."
+      ],
+      [
+        400,
+        "Yakalama dosyası boş veya eksik.",
+        "The capture file is empty or incomplete."
+      ]
+    ]
+  },
+  "POST /sessions/demo": {
+    "response": {
+      "session_id": 1,
+      "status": "ready"
+    },
+    "errors": [
+      [
+        409,
+        "Örnek yakalamayı Yakalamalar sayfasından görünür yapın.",
+        "Unhide the sample in Captures."
+      ]
+    ]
+  },
+  "PATCH /captures/{sid}/visibility": {
+    "body": {
+      "hidden": true
+    },
+    "response": {
+      "hidden_at": "2026-01-01T12:00:00+00:00"
+    },
+    "errors": [
+      [
+        409,
+        "İçe aktarılan yakalamanın görünürlüğü değiştirilemez.",
+        "Wait for the import to finish."
+      ]
+    ]
+  },
+  "GET /captures/{sid}/hidden-packets": {
+    "response": {
+      "items": [],
+      "total": 0,
+      "page": 1,
+      "has_more": false
+    }
+  },
+  "POST /sessions/{sid}/cancel": {
+    "response": {
+      "session_id": 1,
+      "status": "importing",
+      "cancel_requested": true
+    }
+  },
+  "GET /sessions/{sid}/status": {
+    "response": {
+      "session_id": 1,
+      "status": "importing",
+      "progress": 0.25,
+      "processed_packets": 250,
+      "skipped": 0,
+      "error": null
+    }
+  },
+  "GET /sessions/{sid}/progress": {
+    "response": {
+      "session_id": 1,
+      "status": "importing",
+      "progress": 0.25,
+      "processed_packets": 250,
+      "skipped": 0,
+      "error": null
+    }
+  },
+  "GET /sessions/{sid}/summary": {
+    "response": {
+      "total_packets": 1000,
+      "device_count": 2
+    }
+  },
+  "GET /sessions/{sid}/protocol-rules": {
+    "response": [
+      {
+        "protocol": "DNS",
+        "mode": "full",
+        "reason": null
+      }
+    ]
+  },
+  "PUT /sessions/{sid}/protocol-rules": {
+    "body": {
+      "protocol": "DNS",
+      "mode": "full",
+      "reason": null
+    },
+    "response": {
+      "protocol": "DNS",
+      "mode": "full",
+      "reason": null
+    },
+    "errors": [
+      [
+        422,
+        "Bilinmeyen protokol.",
+        "Select a supported protocol."
+      ]
+    ]
+  },
+  "POST /sessions/{sid}/export": {
+    "body": {
+      "format": "csv",
+      "preview": true
+    },
+    "response": {
+      "count": 10,
+      "estimated_bytes": 2048,
+      "missing": 0
+    }
+  },
+  "GET /device-types": {
+    "response": [
+      {
+        "key": "pc",
+        "name": "Bilgisayar",
+        "name_en": "Computer",
+        "builtin": true,
+        "archived": false
+      }
+    ]
+  },
+  "POST /device-types": {
+    "body": {
+      "name": "Sensör",
+      "name_en": "Sensor"
+    },
+    "response": {
+      "key": "custom-11111111111111111111111111111111",
+      "name": "Sensör",
+      "name_en": "Sensor",
+      "builtin": false,
+      "archived": false
+    },
+    "errors": [
+      [
+        409,
+        "Bu cihaz türü adı zaten kullanılıyor.",
+        "Choose a unique device type name."
+      ]
+    ]
+  },
+  "PUT /device-types/{key}": {
+    "body": {
+      "name": "Sensör 2",
+      "name_en": "Sensor 2"
+    },
+    "response": {
+      "key": "custom-11111111111111111111111111111111",
+      "name": "Sensör 2",
+      "name_en": "Sensor 2",
+      "builtin": false,
+      "archived": false
+    },
+    "errors": [
+      [
+        409,
+        "Bu cihaz türü adı zaten kullanılıyor.",
+        "Choose a unique device type name."
+      ],
+      [
+        404,
+        "Özel cihaz türü bulunamadı.",
+        "Check the custom device type key."
+      ]
+    ]
+  },
+  "PATCH /device-types/{key}": {
+    "body": {
+      "archived": true
+    },
+    "response": {
+      "key": "custom-11111111111111111111111111111111",
+      "name": "Sensör 2",
+      "name_en": "Sensor 2",
+      "builtin": false,
+      "archived": true
+    },
+    "errors": [
+      [
+        404,
+        "Özel cihaz türü bulunamadı.",
+        "Check the custom device type key."
+      ]
+    ]
+  },
+  "GET /sessions/{sid}/devices": {
+    "response": [
+      {
+        "id": 1,
+        "byte_count": 320
+      }
+    ]
+  },
+  "GET /sessions/{sid}/devices/table": {
+    "response": {
+      "items": [
+        {
+          "id": 1,
+          "byte_count": 320
+        }
+      ],
+      "total": 1,
+      "page": 1,
+      "has_more": false
+    }
+  },
+  "PATCH /sessions/{sid}/devices/bulk": {
+    "body": {
+      "custom_type": "pc",
+      "device_ids": [
+        1,
+        2
+      ]
+    },
+    "response": {
+      "updated_count": 2
+    }
+  },
+  "GET /sessions/{sid}/devices/bulk-selection": {
+    "response": {
+      "count": 2,
+      "token": "<selection_token>"
+    }
+  },
+  "PATCH /sessions/{sid}/devices/bulk-selection": {
+    "body": {
+      "custom_type": "pc",
+      "token": "<selection_token>"
+    },
+    "response": {
+      "updated_count": 2
+    },
+    "errors": [
+      [
+        409,
+        "Filtreye uyan cihazlar değişti. Seçimi yeniden yapın.",
+        "Refresh the device selection."
+      ]
+    ]
+  },
+  "POST /sessions/{sid}/devices/resolve": {
+    "body": [
+      1,
+      2
+    ],
+    "response": [
+      1,
+      2
+    ]
+  },
+  "GET /sessions/{sid}/devices/options": {
+    "response": {
+      "items": [],
+      "total": 0,
+      "page": 1,
+      "has_more": false
+    }
+  },
+  "GET /sessions/{sid}/devices/{device_id}": {
+    "response": {
+      "id": 1,
+      "byte_count": 320
+    },
+    "errors": [
+      [
+        404,
+        "Cihaz bulunamadı.",
+        "Check the device ID."
+      ]
+    ]
+  },
+  "PATCH /sessions/{sid}/devices/{device_id}": {
+    "body": {
+      "custom_name": "PC-01",
+      "custom_type": "pc"
+    },
+    "response": {
+      "custom_name": "PC-01",
+      "custom_type": "pc"
+    },
+    "errors": [
+      [
+        404,
+        "Cihaz bulunamadı.",
+        "Check the device ID."
+      ]
+    ]
+  },
+  "GET /sessions/{sid}/devices/{device_id}/discovery": {
+    "response": {
+      "sources": {
+        "traffic": {
+          "packet_id": 1
+        }
+      },
+      "passive_only": false,
+      "link_sample_limited": false
+    },
+    "errors": [
+      [
+        404,
+        "Cihaz bulunamadı.",
+        "Check the device ID."
+      ]
+    ]
+  },
+  "GET /sessions/{sid}/address-history": {
+    "query": {
+      "ip": "192.0.2.1"
+    },
+    "response": {
+      "ip": "192.0.2.1",
+      "items": [],
+      "limited": false
+    }
+  },
+  "GET /sessions/{sid}/devices/{device_id}/directional-traffic": {
+    "response": {
+      "sent": 2,
+      "received": 1,
+      "sent_bytes": 160,
+      "received_bytes": 80
+    }
+  },
+  "GET /sessions/{sid}/packets": {
+    "response": {
+      "items": [
+        {
+          "id": 1,
+          "app_protocol": "DNS",
+          "length": 80
+        }
+      ],
+      "total": 1,
+      "page": 1,
+      "has_more": false
+    }
+  },
+  "GET /sessions/{sid}/packets/{packet_id}": {
+    "response": {
+      "id": 1,
+      "app_protocol": "DNS",
+      "length": 80
+    },
+    "errors": [
+      [
+        404,
+        "Paket bulunamadı.",
+        "Check the packet ID."
+      ]
+    ]
+  },
+  "PATCH /sessions/{sid}/packets/{packet_id}/visibility": {
+    "body": {
+      "hidden": true
+    },
+    "response": {
+      "hidden": true
+    },
+    "errors": [
+      [
+        404,
+        "Paket bulunamadı.",
+        "Check the packet ID."
+      ]
+    ]
+  },
+  "GET /sessions/{sid}/packets/{packet_id}/hex": {
+    "query": {
+      "size": 4
+    },
+    "response": {
+      "offset": 0,
+      "size": 4,
+      "captured_length": 80,
+      "hex": "02 00 00 00"
+    },
+    "errors": [
+      [
+        416,
+        "Bayt konumu paket sınırının dışında.",
+        "Use an offset within the captured packet."
+      ]
+    ]
+  },
+  "POST /sessions/{sid}/packets/{packet_id}/hex/reveal-all": {
+    "query": {
+      "size": 4
+    },
+    "response": {
+      "offset": 0,
+      "size": 4,
+      "captured_length": 80,
+      "hex": "02 00 00 00",
+      "finding_count": 2
+    },
+    "errors": [
+      [
+        409,
+        "Bu pakette birden fazla kayıtlı bulgu bulunamadı.",
+        "Select a packet with at least two saved findings."
+      ],
+      [
+        416,
+        "Bayt konumu paket sınırının dışında.",
+        "Use an offset within the captured packet."
+      ]
+    ]
+  },
+  "GET /sessions/{sid}/flows": {
+    "response": {
+      "items": [
+        {
+          "id": 1,
+          "protocol": "TCP"
+        }
+      ],
+      "total": 1,
+      "page": 1,
+      "has_more": false
+    }
+  },
+  "GET /sessions/{sid}/flows/{flow_id}": {
+    "response": {
+      "id": 1,
+      "protocol": "TCP"
+    },
+    "errors": [
+      [
+        404,
+        "Akış bulunamadı.",
+        "Check the flow ID."
+      ]
+    ]
+  },
+  "GET /sessions/{sid}/flows/{flow_id}/tcp/stream": {
+    "response": {
+      "directions": [
+        {
+          "chunks": [],
+          "conflict": false
+        }
+      ],
+      "limited": false
+    },
+    "errors": [
+      [
+        404,
+        "Akış bulunamadı.",
+        "Check the flow ID."
+      ],
+      [
+        422,
+        "TCP akışı seçin.",
+        "Choose a TCP flow."
+      ]
+    ]
+  },
+  "GET /sessions/{sid}/flows/{flow_id}/tcp/graphs": {
+    "response": {
+      "bucket_seconds": 1.0,
+      "limited": false,
+      "downsampled": []
+    },
+    "errors": [
+      [
+        404,
+        "Akış bulunamadı.",
+        "Check the flow ID."
+      ],
+      [
+        422,
+        "TCP akışı seçin.",
+        "Choose a TCP flow."
+      ]
+    ]
+  },
+  "GET /sessions/{sid}/flows/{flow_id}/decode": {
+    "query": {
+      "protocol": "DNS"
+    },
+    "response": {
+      "protocol": "DNS",
+      "flows": [
+        {
+          "flow_id": 1,
+          "original_protocol": "UDP",
+          "records": [],
+          "limited": false
+        }
+      ],
+      "limited": false
+    },
+    "errors": [
+      [
+        404,
+        "Akış bulunamadı.",
+        "Check the flow ID."
+      ]
+    ]
+  },
+  "GET /sessions/{sid}/flows/{flow_id}/files": {
+    "response": {
+      "files": [],
+      "limited": false
+    },
+    "errors": [
+      [
+        404,
+        "Akış bulunamadı.",
+        "Check the flow ID."
+      ]
+    ]
+  },
+  "POST /sessions/{sid}/flows/{flow_id}/files/{file_id}": {
+    "body": {
+      "sha256": "<file_sha256>"
+    },
+    "media": "application/octet-stream",
+    "errors": [
+      [
+        404,
+        "Akış bulunamadı.",
+        "Check the flow ID."
+      ],
+      [
+        409,
+        "Aktarım dosyası indirilemiyor. Dosya bilgilerini yeniden yükleyin.",
+        "Refresh the file metadata."
+      ]
+    ]
+  },
+  "GET /sessions/{sid}/graph/transport": {
+    "response": {
+      "clear": true,
+      "tls": false
+    },
+    "query": {
+      "edge_a": 1,
+      "edge_b": 2
+    },
+    "errors": [
+      [
+        422,
+        "İki farklı cihaz seçin.",
+        "Select two different devices."
+      ]
+    ]
+  },
+  "GET /sessions/{sid}/graph": {
+    "response": {
+      "nodes": [],
+      "edges": [],
+      "truncated": false
+    }
+  },
+  "GET /sessions/{sid}/http": {
+    "response": {
+      "items": [
+        {
+          "id": 1,
+          "method": "GET",
+          "host": "example.org"
+        }
+      ],
+      "total": 1,
+      "page": 1,
+      "has_more": false
+    }
+  },
+  "GET /sessions/{sid}/http/{facet}-options": {
+    "response": {
+      "items": [],
+      "has_more": false,
+      "page": 1,
+      "total": null
+    }
+  },
+  "GET /sessions/{sid}/http/{transaction_id}": {
+    "response": {
+      "id": 1,
+      "method": "GET",
+      "host": "example.org"
+    },
+    "errors": [
+      [
+        404,
+        "HTTP kaydı bulunamadı.",
+        "Check the HTTP transaction ID."
+      ]
+    ]
+  },
+  "GET /sessions/{sid}/http/{transaction_id}/file": {
+    "response": {
+      "status": "no_response"
+    },
+    "errors": [
+      [
+        404,
+        "HTTP kaydı bulunamadı.",
+        "Check the HTTP transaction ID."
+      ]
+    ]
+  },
+  "POST /sessions/{sid}/http/{transaction_id}/file": {
+    "body": {},
+    "media": "application/octet-stream",
+    "errors": [
+      [
+        404,
+        "HTTP kaydı bulunamadı.",
+        "Check the HTTP transaction ID."
+      ],
+      [
+        409,
+        "HTTP dosyası indirilemiyor.",
+        "The HTTP file is unavailable."
+      ]
+    ]
+  },
+  "GET /sessions/{sid}/http/{transaction_id}/uploads": {
+    "response": {
+      "status": "no_upload",
+      "files": []
+    },
+    "errors": [
+      [
+        404,
+        "HTTP kaydı bulunamadı.",
+        "Check the HTTP transaction ID."
+      ]
+    ]
+  },
+  "POST /sessions/{sid}/http/{transaction_id}/uploads/{part}": {
+    "body": {},
+    "media": "application/octet-stream",
+    "errors": [
+      [
+        404,
+        "HTTP kaydı bulunamadı.",
+        "Check the HTTP transaction ID."
+      ],
+      [
+        409,
+        "HTTP dosyası indirilemiyor.",
+        "The HTTP file is unavailable."
+      ]
+    ]
+  },
+  "GET /sessions/{sid}/http/{transaction_id}/sensitive-data": {
+    "response": {
+      "items": [],
+      "total": 0,
+      "page": 1,
+      "has_more": false,
+      "scan_status": "stored",
+      "scope": "transaction"
+    },
+    "errors": [
+      [
+        404,
+        "HTTP kaydı bulunamadı.",
+        "Check the HTTP transaction ID."
+      ]
+    ]
+  },
+  "GET /sessions/{sid}/domain-packets": {
+    "query": {
+      "domain": "example.org"
+    },
+    "response": {
+      "items": [],
+      "has_more": false,
+      "index_status": "ready"
+    }
+  },
+  "GET /sessions/{sid}/domain-devices": {
+    "query": {
+      "domain": "example.org"
+    },
+    "response": {
+      "domain": "example.org",
+      "items": [],
+      "indexed": true
+    }
+  },
+  "GET /libraries/hostlists": {
+    "response": {
+      "phase": "idle",
+      "queued": false,
+      "sources": [],
+      "downloads_enabled": {
+        "dns": true,
+        "web": false,
+        "categories": false
+      }
+    }
+  },
+  "PUT /libraries/hostlists/settings": {
+    "body": {
+      "network_enabled": true,
+      "library": "dns"
+    },
+    "response": {
+      "phase": "idle",
+      "queued": false
+    },
+    "errors": [
+      [
+        409,
+        "Kütüphane indirmeleri dağıtım ayarından kapatılmış.",
+        "Library downloads are disabled in the deployment."
+      ]
+    ]
+  },
+  "POST /libraries/hostlists/update": {
+    "query": {
+      "library": "dns"
+    },
+    "response": {
+      "phase": "updating",
+      "queued": false
+    },
+    "errors": [
+      [
+        409,
+        "Kütüphane indirmeleri kapalı.",
+        "Library downloads are disabled."
+      ]
+    ]
+  },
+  "GET /sessions/{sid}/alerts": {
+    "response": {
+      "items": [
+        {
+          "id": 1,
+          "status": "in_review"
+        }
+      ],
+      "total": 1,
+      "page": 1,
+      "has_more": false
+    }
+  },
+  "GET /sessions/{sid}/alerts/{alert_id}/dns-evidence": {
+    "response": {
+      "packet_id": 1,
+      "domain": "example.org",
+      "match_count": 1
+    },
+    "errors": [
+      [
+        404,
+        "DNS alarm kanıtı bulunamadı.",
+        "No DNS evidence for this alert."
+      ]
+    ]
+  },
+  "GET /sessions/{sid}/alerts/reanalysis": {
+    "response": {
+      "session_id": 1,
+      "status": "queued",
+      "processed_packets": 0,
+      "total_packets": 1000
+    }
+  },
+  "POST /sessions/{sid}/alerts/reanalysis": {
+    "response": {
+      "session_id": 1,
+      "status": "queued",
+      "processed_packets": 0,
+      "total_packets": 1000,
+      "added_alerts": 0
+    },
+    "errors": [
+      [
+        409,
+        "Yeniden analiz için saklanan paket baytları bulunamadı.",
+        "Stored packet bytes are missing."
+      ]
+    ]
+  },
+  "PATCH /sessions/{sid}/alerts/bulk": {
+    "body": {
+      "action": "review",
+      "alert_ids": [
+        1,
+        2
+      ]
+    },
+    "response": {
+      "updated_count": 2
+    },
+    "errors": [
+      [
+        409,
+        "Bu işlem seçilen alarmların tümüne uygulanamaz.",
+        "Choose an action valid for every selected alert."
+      ]
+    ]
+  },
+  "GET /sessions/{sid}/alerts/bulk-selection": {
+    "response": {
+      "count": 2,
+      "token": "<selection_token>",
+      "actions": [
+        "review"
+      ]
+    }
+  },
+  "PATCH /sessions/{sid}/alerts/bulk-selection": {
+    "body": {
+      "action": "review",
+      "token": "<selection_token>"
+    },
+    "response": {
+      "updated_count": 2
+    },
+    "errors": [
+      [
+        409,
+        "Bu işlem seçilen alarmların tümüne uygulanamaz.",
+        "Choose an action valid for every selected alert."
+      ]
+    ]
+  },
+  "PATCH /sessions/{sid}/alerts/{alert_id}": {
+    "body": {
+      "action": "review"
+    },
+    "response": {
+      "id": 1,
+      "status": "in_review"
+    },
+    "errors": [
+      [
+        409,
+        "Bu alarm durumunda işlem yapılamaz.",
+        "Choose a valid alert state transition."
+      ]
+    ]
+  },
+  "GET /sessions/{sid}/alert-rules": {
+    "response": {
+      "custom": []
+    }
+  },
+  "POST /sessions/{sid}/alert-rules": {
+    "body": {
+      "conditions": [
+        {
+          "field": "app_protocol",
+          "operator": "equals",
+          "value": "DNS"
+        }
+      ],
+      "rule_kind": "packet",
+      "match_mode": "all",
+      "name": "DNS",
+      "severity": "low"
+    },
+    "response": {
+      "id": 1,
+      "name": "DNS",
+      "severity": "low"
+    }
+  },
+  "PATCH /sessions/{sid}/alert-rules/builtin/{rule_key}": {
+    "body": {
+      "summary_tr": "DNS sorgusu",
+      "summary_en": "DNS query"
+    },
+    "response": {
+      "summary_tr": "DNS sorgusu",
+      "summary_en": "DNS query"
+    },
+    "errors": [
+      [
+        404,
+        "Alarm kuralı bulunamadı.",
+        "Check the alert rule."
+      ]
+    ]
+  },
+  "PUT /sessions/{sid}/alert-rules/builtin/{rule_key}": {
+    "body": {
+      "enabled": true
+    },
+    "response": {
+      "key": "RECON-001",
+      "enabled": true
+    },
+    "errors": [
+      [
+        404,
+        "Alarm kuralı bulunamadı.",
+        "Check the alert rule."
+      ]
+    ]
+  },
+  "POST /sessions/{sid}/alert-rules/preview": {
+    "body": {
+      "conditions": [
+        {
+          "field": "app_protocol",
+          "operator": "equals",
+          "value": "DNS"
+        }
+      ],
+      "rule_kind": "packet",
+      "match_mode": "all"
+    },
+    "response": {
+      "matching_flows": 1,
+      "matching_packets": 2
+    }
+  },
+  "PUT /sessions/{sid}/alert-rules/{rule_id}": {
+    "body": {
+      "enabled": true
+    },
+    "response": {
+      "id": 1,
+      "enabled": true
+    },
+    "errors": [
+      [
+        404,
+        "Alarm kuralı bulunamadı.",
+        "Check the alert rule."
+      ]
+    ]
+  },
+  "PATCH /sessions/{sid}/alert-rules/{rule_id}": {
+    "body": {
+      "conditions": [
+        {
+          "field": "app_protocol",
+          "operator": "equals",
+          "value": "DNS"
+        }
+      ],
+      "rule_kind": "packet",
+      "match_mode": "all",
+      "name": "DNS",
+      "severity": "low"
+    },
+    "response": {
+      "id": 1,
+      "name": "DNS",
+      "severity": "low"
+    },
+    "errors": [
+      [
+        404,
+        "Alarm kuralı bulunamadı.",
+        "Check the alert rule."
+      ]
+    ]
+  },
+  "GET /sessions/{sid}/alerts/{alert_id}/timing": {
+    "response": {
+      "timing": null
+    }
+  },
+  "GET /sessions/{sid}/capture-rules": {
+    "response": {
+      "custom": []
+    }
+  },
+  "POST /sessions/{sid}/capture-rules": {
+    "body": {
+      "pattern": "DEMO-[0-9]{4}",
+      "category": "system",
+      "severity": "low",
+      "name": "Demo ID",
+      "enabled": true
+    },
+    "response": {
+      "key": "CAP-11111111111111111111111111111111",
+      "pattern": "DEMO-[0-9]{4}",
+      "category": "system",
+      "severity": "low",
+      "name": "Demo ID",
+      "enabled": true
+    }
+  },
+  "POST /sessions/{sid}/capture-rules/preview": {
+    "body": {
+      "pattern": "DEMO-[0-9]{4}",
+      "sample": "Example"
+    },
+    "response": {
+      "match_count": 0,
+      "segments": []
+    }
+  },
+  "PUT /sessions/{sid}/capture-rules/{key}/enabled": {
+    "body": {
+      "enabled": true
+    },
+    "path": {
+      "key": "FIN-001"
+    },
+    "response": {
+      "key": "FIN-001",
+      "enabled": true
+    },
+    "errors": [
+      [
+        404,
+        "Yakalama kuralı bulunamadı.",
+        "Check the capture rule key."
+      ]
+    ]
+  },
+  "PATCH /sessions/{sid}/capture-rules/{key}": {
+    "body": {
+      "pattern": "DEMO-[0-9]{4}",
+      "category": "system",
+      "severity": "low",
+      "name": "Demo ID 2",
+      "enabled": true
+    },
+    "path": {
+      "key": "CAP-11111111111111111111111111111111"
+    },
+    "response": {
+      "key": "CAP-11111111111111111111111111111111",
+      "pattern": "DEMO-[0-9]{4}",
+      "category": "system",
+      "severity": "low",
+      "name": "Demo ID 2",
+      "enabled": true
+    },
+    "errors": [
+      [
+        404,
+        "Yakalama kuralı bulunamadı.",
+        "Check the capture rule key."
+      ]
+    ]
+  },
+  "PATCH /sessions/{sid}/sensitive-data/{detection_id}/status": {
+    "body": {
+      "packet_id": 1,
+      "status": "reviewed"
+    },
+    "response": {
+      "review_status": "reviewed"
+    },
+    "errors": [
+      [
+        404,
+        "Bu pakette seçilen bulgu bulunamadı.",
+        "Check the finding and packet IDs."
+      ]
+    ]
+  },
+  "PATCH /sessions/{sid}/sensitive-data/bulk": {
+    "body": {
+      "status": "reviewed",
+      "detection_ids": [
+        "00000000-0000-4000-8000-000000000001"
+      ]
+    },
+    "response": {
+      "updated_count": 1
+    },
+    "errors": [
+      [
+        409,
+        "Seçilen bulgulardan bazıları değişti. Seçimi yeniden yapın.",
+        "Refresh the finding selection."
+      ]
+    ]
+  },
+  "GET /sessions/{sid}/sensitive-data/bulk-selection": {
+    "response": {
+      "count": 2,
+      "token": "<selection_token>"
+    }
+  },
+  "PATCH /sessions/{sid}/sensitive-data/bulk-selection": {
+    "body": {
+      "status": "reviewed",
+      "token": "<selection_token>"
+    },
+    "response": {
+      "updated_count": 2
+    },
+    "errors": [
+      [
+        409,
+        "Seçilen bulgulardan bazıları değişti. Seçimi yeniden yapın.",
+        "Refresh the finding selection."
+      ]
+    ]
+  },
+  "GET /sessions/{sid}/sensitive-groups": {
+    "response": {
+      "items": [],
+      "limited": false
+    }
+  },
+  "GET /sessions/{sid}/sensitive-data": {
+    "response": {
+      "items": [],
+      "total": 0,
+      "scan_status": "not_scanned",
+      "page": 1,
+      "has_more": false
+    }
+  },
+  "GET /sessions/{sid}/sensitive-data/scan": {
+    "response": {
+      "session_id": 1,
+      "status": "queued",
+      "processed_packets": 0,
+      "total_packets": 1000
+    }
+  },
+  "POST /sessions/{sid}/sensitive-data/scan": {
+    "body": {
+      "mode": "all",
+      "confirmation_token": "<confirmation_token>"
+    },
+    "response": {
+      "session_id": 1,
+      "status": "queued",
+      "processed_packets": 0,
+      "total_packets": 1000,
+      "finding_count": 0
+    },
+    "errors": [
+      [
+        409,
+        "Bu yakalama için bir hassas veri taraması zaten çalışıyor.",
+        "A scan is already running."
+      ],
+      [
+        409,
+        "Önceki tarama bulgularını ve inceleme durumlarını silmek için yeniden taramayı onaylayın.",
+        "Confirm replacement of previous findings and review states using the current scan plan."
+      ]
+    ]
+  },
+  "GET /sessions/{sid}/sensitive-data/scan/plan": {
+    "response": {
+      "confirmation_token": "<confirmation_token>",
+      "rules": [
+        {
+          "key": "FIN-001",
+          "name": "credit_card",
+          "category": "financial",
+          "builtin": true
+        }
+      ]
+    }
+  },
+  "GET /sessions/{sid}/network-review": {
+    "response": {
+      "inventory_count": 0,
+      "changes": [],
+      "top_peers": [],
+      "reference_id": null
+    }
+  },
+  "PUT /sessions/{sid}/network-review/inventory": {
+    "body": {
+      "format": "csv",
+      "text": "mac,name,ip\n02:00:00:00:00:01,PC-01,192.0.2.1"
+    },
+    "response": {
+      "count": 1
+    },
+    "errors": [
+      [
+        422,
+        "Envanterde benzersiz MAC adresleri ve geçerli IP veya segment kullanın.",
+        "Use unique MAC addresses and valid IPs or subnets."
+      ]
+    ]
+  },
+  "PUT /sessions/{sid}/network-review/reference": {
+    "body": {
+      "reference_id": 2
+    },
+    "response": {
+      "reference_id": 2
+    },
+    "errors": [
+      [
+        422,
+        "Başka bir yakalama seçin.",
+        "Choose a different capture."
+      ]
+    ]
+  },
+  "GET /sessions/{sid}/capture-visibility": {
+    "response": {
+      "packets": 10,
+      "broadcast": 1,
+      "with_device_pair": 9,
+      "limited": false
+    }
+  },
+  "POST /sessions/{sid}/analysis/fingerprints": {
+    "response": {
+      "processed": 10,
+      "added": 2,
+      "limited": false
+    }
+  },
+  "GET /sessions/{sid}/analysis/fingerprints": {
+    "response": {
+      "items": [],
+      "limited": false
+    }
+  },
+  "GET /sessions/{sid}/analysis/events": {
+    "response": {
+      "items": [],
+      "has_more": false
+    }
+  },
+  "POST /sessions/{sid}/analysis/parser-comparison": {
+    "response": {
+      "reference": "Scapy",
+      "compared": 10,
+      "skipped": 0,
+      "limited": false
+    }
+  },
+  "POST /sessions/{sid}/analysis/features": {
+    "response": {
+      "schema_version": 1,
+      "sample_count": 0,
+      "limited": false,
+      "items": []
+    }
+  },
+  "POST /sessions/{sid}/analysis/columnar": {
+    "body": {
+      "backend": "primary"
+    },
+    "response": {
+      "backend": "postgresql",
+      "primary_ms": 2.4
+    }
+  },
+  "GET /v1/captures/{left}/compare/{right}": {
+    "response": {
+      "scope": {
+        "start": 0,
+        "end": null,
+        "include_hidden": false
+      },
+      "sections": {
+        "devices": {
+          "total": 0,
+          "rows": []
+        }
+      },
+      "left": {
+        "packets": 100
+      },
+      "right": {
+        "packets": 120
+      }
+    },
+    "errors": [
+      [
+        422,
+        "İki farklı yakalama ve geçerli bir zaman aralığı seçin.",
+        "Choose distinct captures and a valid time range."
+      ]
+    ]
+  },
+  "GET /v1/assistant": {
+    "response": {
+      "enabled": false
+    }
+  },
+  "POST /v1/captures/{left}/compare/{right}/prioritize": {
+    "response": [],
+    "errors": [
+      [
+        422,
+        "İki farklı yakalama ve geçerli bir zaman aralığı seçin.",
+        "Choose distinct captures and a valid time range."
+      ],
+      [
+        503,
+        "Yerel model yapılandırılmadı.",
+        "Configure a local model."
+      ]
+    ]
+  },
+  "GET /v1/captures/{sid}/flows/{fid}/diagnostics": {
+    "response": {
+      "flow_id": 1,
+      "handshake_samples": [],
+      "repeated_evidence": []
+    },
+    "errors": [
+      [
+        404,
+        "Akış bulunamadı.",
+        "Check the flow ID."
+      ]
+    ]
+  },
+  "GET /v1/captures/{sid}/protected-export": {
+    "media": "application/x-pcapng"
+  },
+  "GET /v1/evidence/{sid}/{kind}/{rid}": {
+    "response": {
+      "id": 1,
+      "protocol": "TCP"
+    },
+    "errors": [
+      [
+        404,
+        "Kanıt bulunamadı.",
+        "Check the evidence ID and type."
+      ]
+    ]
+  },
+  "GET /v1/evidence/{sid}/{kind}/{rid}/packets": {
+    "response": {
+      "items": [],
+      "total": null,
+      "page": 1,
+      "has_more": false,
+      "scope": "flow"
+    },
+    "errors": [
+      [
+        404,
+        "Kanıt bulunamadı.",
+        "Check the evidence ID and type."
+      ]
+    ]
+  },
+  "GET /v1/evidence/{sid}/packet/{rid}/hex": {
+    "query": {
+      "size": 4
+    },
+    "response": {
+      "offset": 0,
+      "size": 4,
+      "captured_length": 80,
+      "hex": "02 00 00 00"
+    },
+    "errors": [
+      [
+        404,
+        "Paket baytları bulunamadı.",
+        "Packet bytes are unavailable."
+      ]
+    ]
+  },
+  "GET /v1/evidence/{sid}/packet/{rid}/pcapng": {
+    "media": "application/x-pcapng",
+    "errors": [
+      [
+        404,
+        "Kanıt bulunamadı.",
+        "Check the evidence ID and type."
+      ]
+    ]
+  },
+  "GET /v1/cases": {
+    "response": [
+      {
+        "id": 1,
+        "name": "DNS"
+      }
+    ]
+  },
+  "POST /v1/cases": {
+    "body": {
+      "name": "DNS",
+      "captures": [
+        {
+          "session_id": 1
+        },
+        {
+          "session_id": 2
+        }
+      ]
+    },
+    "response": {
+      "id": 1,
+      "name": "DNS",
+      "owner_id": 1
+    },
+    "errors": [
+      [
+        422,
+        "Vaka adı ve farklı yakalamalar gerekli.",
+        "Provide a case name and distinct captures."
+      ]
+    ]
+  },
+  "GET /v1/cases/{cid}": {
+    "response": {
+      "id": 1,
+      "name": "DNS",
+      "captures": [
+        {
+          "session_id": 1
+        },
+        {
+          "session_id": 2
+        }
+      ],
+      "role": "owner"
+    }
+  },
+  "PUT /v1/cases/{cid}": {
+    "body": {
+      "name": "DNS",
+      "captures": [
+        {
+          "session_id": 1
+        },
+        {
+          "session_id": 2
+        }
+      ]
+    },
+    "response": {
+      "id": 1,
+      "name": "DNS",
+      "owner_id": 1
+    }
+  },
+  "GET /v1/cases/{cid}/graph": {
+    "response": {
+      "assets": [],
+      "path_matches": []
+    }
+  },
+  "GET /v1/cases/{cid}/audit": {
+    "response": []
+  },
+  "GET /v1/cases/{cid}/access": {
+    "response": [
+      {
+        "id": 1,
+        "name": "Audit",
+        "role": "viewer"
+      }
+    ]
+  },
+  "POST /v1/cases/{cid}/access": {
+    "body": {
+      "name": "Audit",
+      "role": "viewer"
+    },
+    "response": {
+      "id": 1,
+      "token": "<case_token>"
+    },
+    "errors": [
+      [
+        422,
+        "Erişim için ad gerekli.",
+        "Provide a name for this grant."
+      ]
+    ]
+  },
+  "DELETE /v1/cases/{cid}/access/{key}": {
+    "path": {
+      "key": 1
+    },
+    "response": {
+      "revoked": true
+    },
+    "errors": [
+      [
+        404,
+        "Etkin erişim anahtarı bulunamadı.",
+        "No active access key was found."
+      ]
+    ]
+  },
+  "WS /sessions/{sid}/progress/ws": {
+    "response": {
+      "session_id": 1,
+      "status": "importing",
+      "progress": 0.25,
+      "processed_packets": 250,
+      "skipped": 0,
+      "error": null
+    }
+  }
+}

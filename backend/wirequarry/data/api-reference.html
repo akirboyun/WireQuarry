@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="$lang">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>WireQuarry · API</title>
+  <style>
+    :root { color-scheme: dark; --bg:#10131b; --panel:#191e2b; --line:#30384a; --dim:#afbad1; --text:#f0f3fb; --accent:#c0adff; }
+    * { box-sizing:border-box; }
+    body { margin:0; color:var(--text); background:var(--bg); font:15px/1.55 system-ui,sans-serif; }
+    a { color:var(--accent); text-underline-offset:.2em; }
+    :focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+    header { background:#151827; border-bottom:1px solid var(--line); }
+    .wrap { max-width:1180px; margin:auto; padding:26px 24px; }
+    header .top, form { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+    h1 { margin:0 auto 0 0; font-size:clamp(25px,4vw,38px); letter-spacing:-.045em; }
+    h2 { font-size:1.3rem; margin:0 0 12px; }
+    p { margin:7px 0; overflow-wrap:anywhere; }
+    header p, small, .contract span, .intro p { color:var(--dim); }
+    form { margin-top:17px; }
+    form input, form button { font:inherit; padding:.52em .8em; border-radius:7px; border:1px solid var(--line); }
+    form input { background:var(--bg); color:var(--text); width:min(24rem,100%); min-width:0; }
+    form button { background:var(--accent); color:#171129; font-weight:700; cursor:pointer; }
+    .grid { display:grid; grid-template-columns:minmax(180px,235px) minmax(0,1fr); gap:28px; }
+    nav { align-self:start; display:grid; gap:4px; position:sticky; top:16px; }
+    nav a { text-decoration:none; padding:5px 8px; display:flex; align-items:baseline; justify-content:space-between; gap:10px; border-radius:5px; }
+    nav a:hover { background:var(--panel); }
+    .intro { border-left:3px solid var(--accent); padding:.25em 0 .25em 1em; margin-bottom:26px; }
+    #api-services > section { margin-bottom:30px; scroll-margin-top:16px; }
+    details { margin-bottom:9px; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:10px 13px; }
+    summary { cursor:pointer; overflow-wrap:anywhere; }
+    summary code { margin-left:.7em; font-size:.9rem; }
+    .method { display:inline-block; min-width:4.6em; font:700 .72em/1.7 ui-monospace,monospace; text-align:center; color:#97e4d3; background:#263b43; border-radius:4px; }
+    .post,.put,.patch,.delete { color:#efd1a4; background:#44392f; }
+    .contract { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:10px; border-top:1px solid var(--line); padding-top:8px; }
+    .contract ul { list-style:none; padding:0; margin:5px 0; }
+    .contract li { overflow-wrap:anywhere; }
+    .contract code { color:#cfd6ec; }
+    .contract .status { margin-left:.4em; color:#a3dcc1; font-family:ui-monospace,monospace; }
+    .contract > section, main { min-width:0; }
+    .exchange { margin:12px 0 0; background:var(--bg); }
+    .exchange summary { color:var(--accent); }
+    .exchange small { margin-left:8px; font-variant-numeric:tabular-nums; }
+    .exchange pre { white-space:pre-wrap; overflow-wrap:anywhere; margin:6px 0; font:13px/1.55 ui-monospace,monospace; }
+    .exchange .examples code { background:var(--panel); }
+    .examples { border-top:1px solid var(--line); margin-top:10px; padding-top:10px; overflow-wrap:anywhere; }
+    .examples ul { list-style:none; padding:0; margin:0; }
+    .examples li { margin-top:10px; color:var(--dim); }
+    .examples strong { color:var(--text); }
+    .examples code { display:block; padding:6px 9px; margin-top:4px; border-radius:5px; background:var(--bg); color:var(--text); }
+    @media(max-width:720px) {
+      .wrap { padding:16px; }
+      .grid,.contract { grid-template-columns:1fr; }
+      nav { position:static; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="top"><h1>WireQuarry · API</h1><a href="?lang=$alternative">$language</a><a href="/">$home</a></div>
+      <p>$subtitle</p>
+      <form id="api-search" method="get" action="api-reference">
+        <input type="hidden" name="lang" value="$lang">
+        <input type="search" name="q" value="$query" maxlength="120" aria-label="$search" placeholder="$search">
+        <button type="submit">$find</button>
+        <a href="?lang=$lang">$all</a>
+        <small>$total $count</small>
+      </form>
+    </div>
+  </header>
+  <div class="wrap grid">
+    <nav aria-label="$all">$navigation</nav>
+    <main>
+      <details><summary>$tour</summary>
+        <ol><li><a href="#api-search">$tour_search</a></li>
+          <li><a href="#api-auth">$tour_access</a></li>
+          <li><a href="#api-services">$tour_contract</a></li></ol>
+      </details>
+      <aside class="intro" id="api-auth">
+        <h2>$auth</h2>
+        <p>$access</p><p>$writes</p><p>$tokens</p>
+        <p>$example_note</p>
+        <p><a href="openapi.json">$schema</a></p>
+      </aside>
+      <div id="api-services">$sections</div>
+    </main>
+  </div>
+</body>
+</html>

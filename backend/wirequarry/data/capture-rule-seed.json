@@ -1,0 +1,986 @@
+[
+  {
+    "key": "FIN-001",
+    "name": "credit_card",
+    "pattern": "(?<![\\w-])(?P<value>4(?:[ -]?\\d){12}(?:(?:[ -]?\\d){3})?)(?!\\w|[ -]\\d)",
+    "category": "financial",
+    "severity": "high",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "luhn",
+    "hints": [],
+    "scopes": []
+  },
+  {
+    "key": "FIN-002",
+    "name": "credit_card",
+    "pattern": "(?<![\\w-])(?P<value>(?:5[ -]?[1-5](?:[ -]?\\d){14}|2[ -]?(?:2[ -]?(?:2[ -]?[1-9]|[3-9][ -]?\\d)|[3-6][ -]?\\d[ -]?\\d|7[ -]?(?:[01][ -]?\\d|2[ -]?0))(?:[ -]?\\d){12}))(?!\\w|[ -]\\d)",
+    "category": "financial",
+    "severity": "high",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "luhn",
+    "hints": [],
+    "scopes": []
+  },
+  {
+    "key": "FIN-003",
+    "name": "credit_card",
+    "pattern": "(?<![\\w-])(?P<value>3[47](?:[ -]?\\d){13})(?!\\w|[ -]\\d)",
+    "category": "financial",
+    "severity": "high",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "luhn",
+    "hints": [],
+    "scopes": []
+  },
+  {
+    "key": "FIN-004",
+    "name": "credit_card",
+    "pattern": "(?<![\\w-])(?P<value>(?:6011|65\\d{2}|64[4-9]\\d)(?:[ -]?\\d){12})(?!\\w|[ -]\\d)",
+    "category": "financial",
+    "severity": "high",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "luhn",
+    "hints": [],
+    "scopes": []
+  },
+  {
+    "key": "FIN-005",
+    "name": "credit_card",
+    "pattern": "(?<![\\w-])(?P<value>9792(?:[ -]?\\d){12})(?!\\w|[ -]\\d)",
+    "category": "financial",
+    "severity": "high",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "luhn",
+    "hints": [],
+    "scopes": []
+  },
+  {
+    "key": "FIN-006",
+    "name": "iban",
+    "pattern": "\\b(?P<value>TR\\d{2}(?: ?[A-Z0-9]{4}){5} ?[A-Z0-9]{2})(?!\\w)",
+    "category": "financial",
+    "severity": "high",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "iban_mod97",
+    "hints": [
+      "tr"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "FIN-007",
+    "name": "iban",
+    "pattern": "\\b(?P<value>(?!TR)[A-Z]{2}\\d{2}[A-Z0-9]{11,30})\\b",
+    "category": "financial",
+    "severity": "high",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "iban_mod97",
+    "hints": [],
+    "scopes": []
+  },
+  {
+    "key": "FIN-008",
+    "name": "cvv",
+    "pattern": "\\b(?:cvv2?|cvc2?)\\b[\"']?[ \\t]*[:=][ \\t]*[\"']?(?P<value>\\d{3,4})(?!\\d)",
+    "category": "financial",
+    "severity": "high",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "",
+    "hints": [
+      "cvv",
+      "cvc"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "FIN-009",
+    "name": "bitcoin_address",
+    "pattern": "\\b(?P<value>bc1[02-9ac-hj-np-z]{7,71}|[13][1-9A-HJ-NP-Za-km-z]{25,34})\\b",
+    "category": "financial",
+    "severity": "medium",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "bitcoin_checksum",
+    "hints": [],
+    "scopes": []
+  },
+  {
+    "key": "FIN-010",
+    "name": "ethereum_address",
+    "pattern": "\\b(?P<value>0x[a-f0-9]{40})\\b",
+    "category": "financial",
+    "severity": "medium",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "eip55",
+    "hints": [
+      "0x"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "FIN-011",
+    "name": "credit_card",
+    "pattern": "\\b(?:card(?:_number)?|pan|cc_num)\\b[\"']?[ \\t]*[:=][ \\t]*[\"']?(?P<value>\\d(?:[ -]?\\d){12,18})(?!\\w|[ -]\\d)",
+    "category": "financial",
+    "severity": "high",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "luhn",
+    "hints": [
+      "card",
+      "pan",
+      "cc_num"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "ID-001",
+    "name": "turkish_identity",
+    "pattern": "(?<![\\w+-])(?P<value>[1-9]\\d{10})(?![\\w-])",
+    "category": "identity",
+    "severity": "high",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "tckn",
+    "hints": [],
+    "scopes": []
+  },
+  {
+    "key": "ID-002",
+    "name": "ssn",
+    "pattern": "\\b(?P<value>\\d{3}-\\d{2}-\\d{4})\\b",
+    "category": "identity",
+    "severity": "high",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "ssn_range",
+    "hints": [],
+    "scopes": []
+  },
+  {
+    "key": "ID-003",
+    "name": "passport",
+    "pattern": "\\b(?:passport(?:_no)?|pasaport)\\b[\"']?[ \\t]*[:=][ \\t]*[\"']?(?P<value>[A-Z]\\d{8})\\b",
+    "category": "identity",
+    "severity": "high",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "",
+    "hints": [
+      "passport",
+      "pasaport"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "ID-004",
+    "name": "driver_license",
+    "pattern": "\\b(?:driver[_ -]?licen[cs]e|ehliyet)\\b[\"']?[ \\t]*[:=][ \\t]*[\"']?(?P<value>\\d{6})\\b",
+    "category": "identity",
+    "severity": "high",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "",
+    "hints": [
+      "driver",
+      "ehliyet"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "ID-005",
+    "name": "birth_date",
+    "pattern": "\\b(?:dob|birth(?:[_ -]?date)?|dogum)\\b[\"']?[ \\t]*[:=][ \\t]*[\"']?(?P<value>(?:19|20)\\d{2}[-/.]\\d{1,2}[-/.]\\d{1,2})\\b",
+    "category": "identity",
+    "severity": "high",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "calendar_date",
+    "hints": [
+      "dob",
+      "birth",
+      "dogum"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "ID-006",
+    "name": "turkish_tax_id",
+    "pattern": "\\b(?:vkn|vergi(?:[_ -]?no)?)\\b[\"']?[ \\t]*[:=][ \\t]*[\"']?(?P<value>\\d{10})\\b",
+    "category": "identity",
+    "severity": "high",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "",
+    "hints": [
+      "vergi",
+      "vkn"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "AUTH-001",
+    "name": "http_basic",
+    "pattern": "^\\s*(?:proxy-)?authorization:[ \\t]*basic[ \\t]+(?P<value>[a-z0-9+/=]{4,4096})(?=[ \\t\\r\\n]|$)",
+    "category": "auth",
+    "severity": "critical",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "basic_structure",
+    "hints": [
+      "authorization"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "AUTH-002",
+    "name": "http_bearer",
+    "pattern": "^\\s*(?:proxy-)?authorization:[ \\t]*bearer[ \\t]+(?P<value>[A-Za-z0-9._~+/-]{4,4096}={0,2})(?=[ \\t\\r\\n]|$)",
+    "category": "auth",
+    "severity": "critical",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "",
+    "hints": [
+      "authorization"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "AUTH-003",
+    "name": "http_digest",
+    "pattern": "^\\s*(?:proxy-)?authorization:[ \\t]*digest[ \\t]+[^\\r\\n]{0,512}?\\busername=\"(?P<value>[^\"\\r\\n]{1,256})\"",
+    "category": "auth",
+    "severity": "high",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "",
+    "hints": [
+      "authorization"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "AUTH-004",
+    "name": "ftp_login",
+    "pattern": "^(?:user|pass)[ \\t]+(?P<value>[^\\r\\n]{1,512})",
+    "category": "auth",
+    "severity": "critical",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "",
+    "hints": [
+      "user",
+      "pass"
+    ],
+    "scopes": [
+      "FTP",
+      "21"
+    ]
+  },
+  {
+    "key": "AUTH-005",
+    "name": "telnet_login",
+    "pattern": "\\b(?:login|password)[ \\t]*:[ \\t]*(?P<value>[^\\s]{1,256})",
+    "category": "auth",
+    "severity": "critical",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "",
+    "hints": [
+      "login",
+      "password"
+    ],
+    "scopes": [
+      "TELNET",
+      "23"
+    ]
+  },
+  {
+    "key": "AUTH-006",
+    "name": "pop3_login",
+    "pattern": "^(?:user|pass)[ \\t]+(?P<value>[^\\s]{1,512})",
+    "category": "auth",
+    "severity": "critical",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "",
+    "hints": [
+      "user",
+      "pass"
+    ],
+    "scopes": [
+      "POP3",
+      "110"
+    ]
+  },
+  {
+    "key": "AUTH-007",
+    "name": "imap_login",
+    "pattern": "\\blogin[ \\t]+(?P<value>[^\\s]{1,256}[ \\t]+[^\\r\\n]{1,512})",
+    "category": "auth",
+    "severity": "critical",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "",
+    "hints": [
+      "login"
+    ],
+    "scopes": [
+      "IMAP",
+      "143"
+    ]
+  },
+  {
+    "key": "AUTH-008",
+    "name": "smtp_auth",
+    "pattern": "^auth[ \\t]+(?:plain|login)[ \\t]+(?P<value>[A-Za-z0-9+/=]{4,4096})(?=[ \\t\\r\\n]|$)",
+    "category": "auth",
+    "severity": "critical",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "base64_structure",
+    "hints": [
+      "auth"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "AUTH-009",
+    "name": "form_password",
+    "pattern": "\\b(?:password|passwd|pwd|pass)=[ \\t]*(?P<value>[^\\s\"'&;,{}\\x00-\\x1f]{1,4096})",
+    "category": "auth",
+    "severity": "critical",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "",
+    "hints": [
+      "pass",
+      "pwd"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "AUTH-010",
+    "name": "json_password",
+    "pattern": "\"(?:password|passwd|pwd|secret)\"[ \\t]*:[ \\t]*\"(?P<value>(?:[^\"\\\\\\r\\n]|\\\\.){1,4096})\"",
+    "category": "auth",
+    "severity": "critical",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "",
+    "hints": [
+      "password",
+      "passwd",
+      "pwd",
+      "secret"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "AUTH-011",
+    "name": "ntlm_hash",
+    "pattern": "\\b(?P<value>[0-9a-f]{32}:[0-9a-f]{32})\\b",
+    "category": "auth",
+    "severity": "critical",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "",
+    "hints": [],
+    "scopes": []
+  },
+  {
+    "key": "AUTH-012",
+    "name": "private_key",
+    "pattern": "(?P<value>-----BEGIN (?:RSA |DSA |EC |OPENSSH |ENCRYPTED )?PRIVATE KEY-----)",
+    "category": "auth",
+    "severity": "critical",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "",
+    "hints": [
+      "private key"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "AUTH-013",
+    "name": "pgp_private_key",
+    "pattern": "(?P<value>-----BEGIN PGP PRIVATE KEY BLOCK-----)",
+    "category": "auth",
+    "severity": "critical",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "",
+    "hints": [
+      "pgp private key"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "KEY-001",
+    "name": "aws_access_key",
+    "pattern": "\\b(?P<value>(?:AKIA|ASIA)[0-9A-Z]{16})\\b",
+    "category": "apikey",
+    "severity": "critical",
+    "enabled": true,
+    "ignore_case": false,
+    "multiline": false,
+    "validator": "",
+    "hints": [
+      "akia",
+      "asia"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "KEY-002",
+    "name": "aws_secret_key",
+    "pattern": "\\b(?:aws_secret(?:_access_key)?|secret_key)\\b[\"']?[ \\t]*[:=][ \\t]*[\"']?(?P<value>[A-Za-z0-9/+=]{40})(?![A-Za-z0-9/+=])",
+    "category": "apikey",
+    "severity": "critical",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "entropy",
+    "hints": [
+      "aws_secret",
+      "secret_key"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "KEY-003",
+    "name": "github_token",
+    "pattern": "\\b(?P<value>gh[pousr]_[A-Za-z0-9]{36,255}|github_pat_[A-Za-z0-9_]{22,255})(?![A-Za-z0-9_-])",
+    "category": "apikey",
+    "severity": "critical",
+    "enabled": true,
+    "ignore_case": false,
+    "multiline": false,
+    "validator": "",
+    "hints": [
+      "ghp_",
+      "gho_",
+      "ghu_",
+      "ghs_",
+      "ghr_",
+      "github_pat_"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "KEY-004",
+    "name": "gitlab_token",
+    "pattern": "\\b(?P<value>glpat-[A-Za-z0-9_-]{20,255})(?![A-Za-z0-9_-])",
+    "category": "apikey",
+    "severity": "critical",
+    "enabled": true,
+    "ignore_case": false,
+    "multiline": false,
+    "validator": "",
+    "hints": [
+      "glpat-"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "KEY-005",
+    "name": "slack_token",
+    "pattern": "\\b(?P<value>xox[baprs]-[A-Za-z0-9-]{10,512})(?![A-Za-z0-9_-])",
+    "category": "apikey",
+    "severity": "critical",
+    "enabled": true,
+    "ignore_case": false,
+    "multiline": false,
+    "validator": "",
+    "hints": [
+      "xox"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "KEY-006",
+    "name": "google_api_key",
+    "pattern": "\\b(?P<value>AIza[A-Za-z0-9_-]{35})(?![A-Za-z0-9_-])",
+    "category": "apikey",
+    "severity": "critical",
+    "enabled": true,
+    "ignore_case": false,
+    "multiline": false,
+    "validator": "",
+    "hints": [
+      "aiza"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "KEY-007",
+    "name": "stripe_key",
+    "pattern": "\\b(?P<value>(?:sk|pk|rk)_(?:live|test)_[A-Za-z0-9]{24,255})(?![A-Za-z0-9_-])",
+    "category": "apikey",
+    "severity": "critical",
+    "enabled": true,
+    "ignore_case": false,
+    "multiline": false,
+    "validator": "",
+    "hints": [
+      "sk_",
+      "pk_",
+      "rk_"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "KEY-008",
+    "name": "twilio_account_sid",
+    "pattern": "\\b(?P<value>AC[a-f0-9]{32})\\b",
+    "category": "apikey",
+    "severity": "medium",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "",
+    "hints": [
+      "ac"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "KEY-009",
+    "name": "sendgrid_key",
+    "pattern": "\\b(?P<value>SG\\.[A-Za-z0-9_-]{22}\\.[A-Za-z0-9_-]{22,100})(?![A-Za-z0-9_-])",
+    "category": "apikey",
+    "severity": "critical",
+    "enabled": true,
+    "ignore_case": false,
+    "multiline": false,
+    "validator": "",
+    "hints": [
+      "sg."
+    ],
+    "scopes": []
+  },
+  {
+    "key": "KEY-010",
+    "name": "jwt",
+    "pattern": "\\b(?P<value>eyJ[A-Za-z0-9_-]{2,4096}\\.eyJ[A-Za-z0-9_-]{2,4096}\\.[A-Za-z0-9_-]{0,4096})(?![A-Za-z0-9_-])",
+    "category": "apikey",
+    "severity": "critical",
+    "enabled": true,
+    "ignore_case": false,
+    "multiline": false,
+    "validator": "jwt_structure",
+    "hints": [
+      "eyj"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "KEY-011",
+    "name": "firebase_key",
+    "pattern": "\\b(?P<value>AAAA[A-Za-z0-9_-]{7}:[A-Za-z0-9_-]{140})(?![A-Za-z0-9_-])",
+    "category": "apikey",
+    "severity": "critical",
+    "enabled": true,
+    "ignore_case": false,
+    "multiline": false,
+    "validator": "",
+    "hints": [
+      "aaaa"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "KEY-012",
+    "name": "mailgun_key",
+    "pattern": "\\b(?P<value>key-[a-f0-9]{32})\\b",
+    "category": "apikey",
+    "severity": "critical",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "",
+    "hints": [
+      "key-"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "KEY-013",
+    "name": "heroku_key",
+    "pattern": "\\b(?P<value>heroku_[A-Za-z0-9_-]{32,255})(?![A-Za-z0-9_-])",
+    "category": "apikey",
+    "severity": "critical",
+    "enabled": true,
+    "ignore_case": false,
+    "multiline": false,
+    "validator": "",
+    "hints": [
+      "heroku_"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "KEY-014",
+    "name": "npm_token",
+    "pattern": "\\b(?P<value>npm_[A-Za-z0-9]{36})(?![A-Za-z0-9_-])",
+    "category": "apikey",
+    "severity": "critical",
+    "enabled": true,
+    "ignore_case": false,
+    "multiline": false,
+    "validator": "",
+    "hints": [
+      "npm_"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "KEY-015",
+    "name": "openai_key",
+    "pattern": "\\b(?P<value>sk-(?:proj-|svcacct-|admin-)?[A-Za-z0-9_-]{20,4096})(?![A-Za-z0-9_-])",
+    "category": "apikey",
+    "severity": "critical",
+    "enabled": true,
+    "ignore_case": false,
+    "multiline": false,
+    "validator": "entropy",
+    "hints": [
+      "sk-"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "KEY-016",
+    "name": "api_key",
+    "pattern": "\\b(?:api[_-]?key|access[_-]?token)\\b[\"']?[ \\t]*[:=][ \\t]*[\"']?(?P<value>[A-Za-z0-9_.-]{20,4096})(?![A-Za-z0-9_-])",
+    "category": "apikey",
+    "severity": "critical",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "entropy",
+    "hints": [
+      "api",
+      "access"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "PII-001",
+    "name": "email",
+    "pattern": "(?<![\\w.%+-])(?P<value>[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,190}\\.[A-Za-z]{2,63})(?![\\w.-])",
+    "category": "pii",
+    "severity": "medium",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "email_structure",
+    "hints": [
+      "@"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "PII-002",
+    "name": "turkish_mobile",
+    "pattern": "(?<!\\w)(?P<value>(?:\\+90|0)[ \\t-]?5\\d{2}[ \\t-]?\\d{3}[ \\t-]?\\d{2}[ \\t-]?\\d{2})(?!\\w)",
+    "category": "pii",
+    "severity": "medium",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "turkish_mobile",
+    "hints": [],
+    "scopes": []
+  },
+  {
+    "key": "PII-003",
+    "name": "international_phone",
+    "pattern": "\\b(?:phone|mobile|telefon)\\b[\"']?[ \\t]*[:=][ \\t]*[\"']?(?P<value>\\+[1-9]\\d{7,14})(?!\\w)",
+    "category": "pii",
+    "severity": "medium",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "",
+    "hints": [
+      "phone",
+      "mobile",
+      "telefon"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "PII-004",
+    "name": "ipv4",
+    "pattern": "(?<![\\w.])(?P<value>(?:\\d{1,3}\\.){3}\\d{1,3})(?![\\w]|\\.\\d)",
+    "category": "pii",
+    "severity": "medium",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "ipv4_global",
+    "hints": [
+      "."
+    ],
+    "scopes": []
+  },
+  {
+    "key": "PII-005",
+    "name": "ipv6",
+    "pattern": "(?<![a-z0-9:])(?P<value>(?:[a-f0-9]{0,4}:){2,7}[a-f0-9]{0,4})(?![a-z0-9:])",
+    "category": "pii",
+    "severity": "medium",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "ipv6",
+    "hints": [
+      ":"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "PII-006",
+    "name": "mac",
+    "pattern": "(?<![a-z0-9:])(?P<value>(?:[a-f0-9]{2}:){5}[a-f0-9]{2}|(?:[a-f0-9]{2}-){5}[a-f0-9]{2})(?![a-z0-9:])",
+    "category": "pii",
+    "severity": "medium",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "",
+    "hints": [
+      ":",
+      "-"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "PII-007",
+    "name": "coordinate",
+    "pattern": "(?<![\\w.])(?P<value>-?\\d{1,3}\\.\\d{4,},[ \\t]*-?\\d{1,3}\\.\\d{4,})(?![\\w.])",
+    "category": "pii",
+    "severity": "medium",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "coordinate_bounds",
+    "hints": [
+      ","
+    ],
+    "scopes": []
+  },
+  {
+    "key": "PII-008",
+    "name": "street_address",
+    "pattern": "\\b(?:mah(?:allesi|\\.)|sok(?:ak|\\.)|cad(?:desi|\\.))[ \\t]+(?P<value>[A-Za-z0-9 .#/-]{2,80})",
+    "category": "pii",
+    "severity": "medium",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "",
+    "hints": [
+      "mah",
+      "sok",
+      "cad"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "PII-009",
+    "name": "auth_cookie",
+    "pattern": "^cookie:[^\\r\\n]{0,1024}?\\b(?:session(?:id)?|auth|token|sid)=(?P<value>[^\\s\"'&;,{}\\x00-\\x1f]{1,4096})",
+    "category": "pii",
+    "severity": "high",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "",
+    "hints": [
+      "cookie:"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "PII-010",
+    "name": "set_auth_cookie",
+    "pattern": "^set-cookie:[ \\t]*(?:session(?:id)?|auth|token|sid)=(?P<value>[^\\s\"'&;,{}\\x00-\\x1f]{1,4096})",
+    "category": "pii",
+    "severity": "high",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "",
+    "hints": [
+      "set-cookie:"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "SYS-001",
+    "name": "db_uri",
+    "pattern": "\\b(?P<value>(?:mongodb(?:\\+srv)?|mysql|postgres(?:ql)?|redis|mssql)://[^\\s\\\"'<>]{1,1024})",
+    "category": "system",
+    "severity": "high",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "db_endpoint",
+    "hints": [
+      "://"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "SYS-002",
+    "name": "jdbc_url",
+    "pattern": "\\b(?P<value>jdbc:[a-z][a-z0-9+.-]{0,32}://[^\\s\\\"'<>]{1,1024})",
+    "category": "system",
+    "severity": "high",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "db_endpoint",
+    "hints": [
+      "jdbc:"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "SYS-003",
+    "name": "sql_password_insert",
+    "pattern": "\\b(?P<value>INSERT\\s+INTO\\s+\\w+\\s*\\([^)\\r\\n]{0,256}\\b(?:password|passwd)\\b[^)\\r\\n]{0,256}\\))",
+    "category": "system",
+    "severity": "high",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "",
+    "hints": [
+      "insert"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "SYS-004",
+    "name": "sql_dump",
+    "pattern": "\\b(?P<value>INSERT\\s+INTO\\s+\\w+\\s+VALUES\\s*\\([^)\\r\\n]{20,1024}\\))",
+    "category": "system",
+    "severity": "high",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "",
+    "hints": [
+      "insert"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "SYS-005",
+    "name": "windows_unc",
+    "pattern": "(?P<value>\\\\\\\\[A-Za-z0-9._-]+\\\\[A-Za-z0-9$._-]+)",
+    "category": "system",
+    "severity": "medium",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "",
+    "hints": [
+      "\\\\"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "SYS-006",
+    "name": "ldap_bind_dn",
+    "pattern": "\\b(?P<value>(?:cn|uid)=[^,\\r\\n]{1,128},(?:dc|ou|o|cn)=[^,\\r\\n]{1,128})",
+    "category": "system",
+    "severity": "medium",
+    "enabled": true,
+    "ignore_case": true,
+    "multiline": true,
+    "validator": "",
+    "hints": [
+      "cn=",
+      "uid="
+    ],
+    "scopes": []
+  },
+  {
+    "key": "SYS-007",
+    "name": "environment_secret",
+    "pattern": "\\b(?:DB_PASSWORD|SECRET_KEY|API_KEY)=(?P<value>[^\\s\"'&;,{}\\x00-\\x1f]{1,4096})",
+    "category": "system",
+    "severity": "high",
+    "enabled": true,
+    "ignore_case": false,
+    "multiline": true,
+    "validator": "",
+    "hints": [
+      "db_password",
+      "secret_key",
+      "api_key"
+    ],
+    "scopes": []
+  },
+  {
+    "key": "SYS-008",
+    "name": "database_environment_secret",
+    "pattern": "\\b(?:MYSQL_ROOT_PASSWORD|POSTGRES_PASSWORD)=(?P<value>[^\\s\"'&;,{}\\x00-\\x1f]{1,4096})",
+    "category": "system",
+    "severity": "high",
+    "enabled": true,
+    "ignore_case": false,
+    "multiline": true,
+    "validator": "",
+    "hints": [
+      "mysql_root_password",
+      "postgres_password"
+    ],
+    "scopes": []
+  }
+]
