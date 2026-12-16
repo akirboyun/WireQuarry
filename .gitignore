@@ -3,7 +3,14 @@
 .env
 .env.*
 *.env
-/secrets/
+secrets/
+.npmrc
+.netrc
+postgres-admin
+postgres-app
+id_rsa
+id_ed25519
+*.log
 credentials.json
 .docker/config.json
 docker/compose.beta.yaml

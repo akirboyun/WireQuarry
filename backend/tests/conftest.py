@@ -1,3 +1,4 @@
+from secrets import token_hex
 import io
 from datetime import datetime, timezone
 
@@ -10,7 +11,7 @@ from wirequarry import capture_rules, domain_categories, hostlists
 from wirequarry.models import connect, initialize
 
 
-TEST_PASSWORD = "fixture admin access phrase!"
+TEST_PASSWORD = token_hex(20) + "Aa1!"
 TEST_HEADERS = {"X-WireQuarry-Request": "1"}
 
 

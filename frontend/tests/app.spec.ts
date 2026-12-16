@@ -3,6 +3,7 @@ import {spawnSync} from 'node:child_process'
 import {readFile} from 'node:fs/promises'
 import {resolve} from 'node:path'
 
+const basicFixture = Buffer.from('fixture:unit-only').toString('base64')
 const filterButton = (scope: Pick<Locator, 'getByRole'>, label: string) => scope.getByRole('button', {name: label, exact: true})
 const columnFilter = (scope: Locator, title: string) => filterButton(scope, title + ' sütun filtresi')
 
@@ -46,7 +47,7 @@ test.beforeAll(async ({playwright, baseURL}) => {
   })
   try {
     const login = await context.post('/auth/login', {
-      data: {username: 'admin', password: process.env.WIREQUARRY_ADMIN_PASSWORD ?? 'fixture admin access phrase!'},
+      data: {username: 'admin', password: process.env.WIREQUARRY_ADMIN_PASSWORD!},
     })
     expect(login.ok()).toBeTruthy()
     adminId = (await login.json()).account.id
@@ -1623,7 +1624,7 @@ test('comparison, evidence, protected export and case access work through the br
     env: {
       ...process.env, PYTHONPATH: resolve('../backend'), WIREQUARRY_CASE_TOKEN: await secret.inputValue(),
       WIREQUARRY_ACCOUNT_USERNAME: 'admin',
-      WIREQUARRY_ACCOUNT_PASSWORD: process.env.WIREQUARRY_ADMIN_PASSWORD ?? 'fixture admin access phrase!',
+      WIREQUARRY_ACCOUNT_PASSWORD: process.env.WIREQUARRY_ADMIN_PASSWORD!,
     },
     encoding: 'utf8', timeout: 12000,
   })
@@ -1636,7 +1637,7 @@ test('comparison, evidence, protected export and case access work through the br
     extraHTTPHeaders: {'X-WireQuarry-Request': '1'}})
   try {
     const login = await viewerContext.request.post('/auth/login', {
-      data: {username: 'admin', password: process.env.WIREQUARRY_ADMIN_PASSWORD ?? 'fixture admin access phrase!'},
+      data: {username: 'admin', password: process.env.WIREQUARRY_ADMIN_PASSWORD!},
     })
     expect(login.ok()).toBe(true)
     const viewer = await viewerContext.newPage()
@@ -1702,7 +1703,7 @@ marker = packet(client, client, dpkt.udp.UDP(sport=50123, dport=50124, data=b"ma
 writer.writepkt(marker, stamp)
 writer.writepkt(packet(client, server, dpkt.tcp.TCP(sport=48100, dport=80, seq=1, flags=dpkt.tcp.TH_ACK,
     data=b"GET /status HTTP/1.1\r\nHost: example.test\r\nX-Padding: " + b"z" * 2048 +
-        b"\r\nAuthorization: Basic Zml4dHVyZTp1bml0LW9ubHk=\r\nX-Contact: person@example.test\r\n\r\n")), stamp + .125)
+        b"\r\nAuthorization: Basic ${basicFixture}\r\nX-Contact: person@example.test\r\n\r\n")), stamp + .125)
 writer.writepkt(packet(server, client, dpkt.tcp.TCP(sport=80, dport=48100, seq=1, flags=dpkt.tcp.TH_ACK,
     data=b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nOK")), stamp + .550)
 writer.writepkt(marker, stamp + 1)
@@ -1820,13 +1821,13 @@ writer.writepkt(marker, stamp + 1)
   await expect(sensitive.getByText('AUTH-001', {exact: false})).toBeVisible()
   await expect(sensitive.getByText('PII-001', {exact: false})).toBeVisible()
   await expect(sensitive.getByRole('listitem')).not.toHaveCount(1)
-  await expect(sensitive.getByText('*'.repeat('Zml4dHVyZTp1bml0LW9ubHk='.length), {exact: true})).toBeVisible()
-  await expect(sensitive).not.toContainText('Zml4dHVyZTp1bml0LW9ubHk=')
+  await expect(sensitive.getByText('*'.repeat(basicFixture.length), {exact: true})).toBeVisible()
+  await expect(sensitive).not.toContainText(basicFixture)
   await expect(sensitive).not.toContainText('person@example.test')
   const hex = page.getByRole('dialog', {name: /^HEX görünümü · #/})
   const bytes = hex.getByLabel("Paket baytları")
   let previousOffset = -1
-  for (const [rule, value] of [['AUTH-001', 'Zml4dHVyZTp1bml0LW9ubHk='], ['PII-001', 'person@example.test']]) {
+  for (const [rule, value] of [['AUTH-001', basicFixture], ['PII-001', 'person@example.test']]) {
     const trigger = sensitive.getByRole('listitem').filter({hasText: rule}).getByRole('button', {name: /HEX görünümünde aç$/})
     const request = page.waitForResponse(response => {
       const url = new URL(response.url())
@@ -1857,7 +1858,7 @@ writer.writepkt(marker, stamp + 1)
   expect(await viewedRules()).toEqual([])
   await sensitive.getByRole('listitem').filter({hasText: 'AUTH-001'}).getByRole('button', {name: /HEX görünümünde aç$/}).click()
   await filterButton(hex, "Eşleşen değeri göster").click()
-  await expect(hex.getByRole('textbox', {name: "Eşleşen değer", exact: true})).toHaveValue('Zml4dHVyZTp1bml0LW9ubHk=')
+  await expect(hex.getByRole('textbox', {name: "Eşleşen değer", exact: true})).toHaveValue(basicFixture)
   await expect.poll(viewedRules).toEqual(['AUTH-001'])
   await filterButton(hex, 'Kapat').click()
   await filterButton(sensitive, 'Kapat').click()
@@ -1887,8 +1888,8 @@ from wirequarry.demo import DEVICES, packet
 writer = dpkt.pcap.Writer(sys.stdout.buffer)
 request = dpkt.tcp.TCP(sport=48100, dport=80, seq=1, flags=dpkt.tcp.TH_ACK,
     data=b"GET /status HTTP/1.1\r\nX-Padding: " + b"z" * 2048 +
-        b"\r\nHost: example.test\r\nAuthorization: Basic Zml4dHVyZTp1bml0LW9ubHk=\r\n"
-        b"X-Extra: fixture\r\nAuthorization: Basic Zml4dHVyZTp1bml0LW9ubHk=\r\n\r\n")
+        b"\r\nHost: example.test\r\nAuthorization: Basic ${basicFixture}\r\n"
+        b"X-Extra: fixture\r\nAuthorization: Basic ${basicFixture}\r\n\r\n")
 writer.writepkt(packet(DEVICES[1], DEVICES[5], request), 1796362200)
 writer.writepkt(packet(DEVICES[2], DEVICES[6], dpkt.udp.UDP(sport=48102, dport=4482,
     data=b"contact=person@example.test&reference=OPS-9876")), 1796362201)
@@ -1964,8 +1965,8 @@ writer.writepkt(packet(DEVICES[2], DEVICES[6], dpkt.udp.UDP(sport=48102, dport=4
   await applyChoices(packetType, 'UDP')
   await expect(page.getByText("Hassas veri bulgusu bulunamadı.")).toBeVisible()
   await applyChoices(packetType, 'TCP')
-  await expect(authRow.getByText('*'.repeat('Zml4dHVyZTp1bml0LW9ubHk='.length), {exact: true})).toBeVisible()
-  await expect(authRow).not.toContainText('Zml4dHVyZTp1bml0LW9ubHk=')
+  await expect(authRow.getByText('*'.repeat(basicFixture.length), {exact: true})).toBeVisible()
+  await expect(authRow).not.toContainText(basicFixture)
   await expect(completion).toHaveCount(0)
 
   const rows = await (await page.request.get('/sessions/' + session + '/sensitive-data')).json()
@@ -2004,7 +2005,7 @@ writer.writepkt(packet(DEVICES[2], DEVICES[6], dpkt.udp.UDP(sport=48102, dport=4
   await expect(hex.getByText("Maskelenen hassas baytlar")).toBeVisible()
   const bytes = hex.getByLabel("Paket baytları")
   await expect(bytes).toContainText('GET /statu')
-  await expect(bytes).not.toContainText('Zml4dHVyZTp1bml0LW9ubHk=')
+  await expect(bytes).not.toContainText(basicFixture)
   const focusedRow = hex.locator('.hex-focus-line')
   await expect(focusedRow.locator('.hex-sensitive-byte').first()).toContainText('**')
   await expect.poll(() => bytes.evaluate(element => element.scrollTop)).toBeGreaterThan(0)
@@ -2029,7 +2030,7 @@ writer.writepkt(packet(DEVICES[2], DEVICES[6], dpkt.udp.UDP(sport=48102, dport=4
   await page.unroute(revealRequest)
   const disclosure = page.waitForResponse(response => revealRequest(new URL(response.url())) && response.ok())
   await filterButton(hex, "Tekrar dene").click()
-  await expect(value).toHaveValue('Zml4dHVyZTp1bml0LW9ubHk=')
+  await expect(value).toHaveValue(basicFixture)
   const ranges = (await (await disclosure).json()).revealed_ranges as [number, number][]
   expect(ranges).toHaveLength(2)
   for (const [start] of ranges) {
@@ -2039,7 +2040,7 @@ writer.writepkt(packet(DEVICES[2], DEVICES[6], dpkt.udp.UDP(sport=48102, dport=4
   await expect(value).toHaveAttribute('readonly', '')
   await copy.click()
   await expect(hex.getByRole('status')).toHaveText("Değer kopyalandı.")
-  await expect(page.locator('html')).toHaveAttribute('data-copied-test-value', 'Zml4dHVyZTp1bml0LW9ubHk=')
+  await expect(page.locator('html')).toHaveAttribute('data-copied-test-value', basicFixture)
   await page.evaluate(() => {
     Object.defineProperty(navigator, 'clipboard', {configurable: true, value: {
       writeText: async () => {throw new DOMException('Denied by the test browser', 'NotAllowedError')},
@@ -2248,7 +2249,7 @@ for index in range(52):
     frame = dpkt.udp.UDP(sport=48102, dport=4482, data=f"contact=person{index}@example.test".encode())
     writer.writepkt(packet(DEVICES[2], DEVICES[6], frame), 1796362200 + index)
 auth = dpkt.tcp.TCP(sport=48100, dport=80, seq=1, flags=dpkt.tcp.TH_ACK,
-    data=b"GET /status HTTP/1.1\r\nHost: example.test\r\nAuthorization: Basic Zml4dHVyZTp1bml0LW9ubHk=\r\n\r\n")
+    data=b"GET /status HTTP/1.1\r\nHost: example.test\r\nAuthorization: Basic ${basicFixture}\r\n\r\n")
 writer.writepkt(packet(DEVICES[1], DEVICES[5], auth), 1796362260)
 `], {env: {...process.env, PYTHONPATH: '../backend'}})
   expect(fixture.status, fixture.stderr.toString()).toBe(0)

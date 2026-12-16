@@ -1,3 +1,4 @@
+from secrets import token_hex
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from unicodedata import normalize
@@ -13,7 +14,7 @@ from wirequarry.main import create_app
 from wirequarry.models import accounts, account_audit, account_password_links, account_sessions, connect, initialize, sessions
 from test_import_service import wait
 
-PASSWORD = "a separate durable access phrase!"
+PASSWORD = token_hex(20) + "Aa1!"
 PEER = ("127.0.0.1", 50000)
 
 

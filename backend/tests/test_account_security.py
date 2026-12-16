@@ -1,3 +1,4 @@
+from secrets import token_hex
 import base64
 from contextlib import closing
 
@@ -9,7 +10,7 @@ from wirequarry import account_security as security
 from wirequarry.main import create_app
 from wirequarry.models import account_factors, accounts, connect
 
-PASSWORD = 'golden stones under water'
+PASSWORD = token_hex(20) + "Aa1!"
 PEER = ('127.0.0.1', 50000)
 
 

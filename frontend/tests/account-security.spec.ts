@@ -1,8 +1,8 @@
-import {createHmac, randomUUID} from 'node:crypto'
+import {randomBytes, createHmac, randomUUID} from 'node:crypto'
 import {expect, test, type Page} from '@playwright/test'
 
-const adminPassword = process.env.WIREQUARRY_ADMIN_PASSWORD ?? 'fixture admin access phrase!'
-const userPassword = 'amber clouds over green tiles'
+const adminPassword = process.env.WIREQUARRY_ADMIN_PASSWORD!
+const userPassword = randomBytes(24).toString('hex') + 'Aa1!'
 
 async function login(page: Page, username: string, password: string) {
   await page.goto('/')

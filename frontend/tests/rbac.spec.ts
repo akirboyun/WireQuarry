@@ -1,9 +1,9 @@
 import {expect, test, type Page} from '@playwright/test'
-import {randomUUID} from 'node:crypto'
+import {randomBytes, randomUUID} from 'node:crypto'
 
-const permanent = 'golden stones under water'
-const replacement = 'paper lanterns around town'
-const adminPassword = process.env.WIREQUARRY_ADMIN_PASSWORD ?? 'fixture admin access phrase!'
+const permanent = randomBytes(24).toString('hex') + 'Aa1!'
+const replacement = randomBytes(24).toString('hex') + 'Aa1!'
+const adminPassword = process.env.WIREQUARRY_ADMIN_PASSWORD!
 
 async function login(page: Page, username: string, password: string) {
   const welcome = page.getByRole('region', {name: 'İlk kullanım turu'})

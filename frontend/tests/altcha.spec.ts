@@ -1,8 +1,8 @@
-import {randomUUID} from 'node:crypto'
+import {randomBytes, randomUUID} from 'node:crypto'
 import {expect, test, type Page} from '@playwright/test'
 
-const adminPassword = process.env.WIREQUARRY_ADMIN_PASSWORD ?? 'fixture admin access phrase!'
-const accountPassword = 'lilac mornings under silent hills!'
+const adminPassword = process.env.WIREQUARRY_ADMIN_PASSWORD!
+const accountPassword = randomBytes(24).toString('hex') + 'Aa1!'
 
 test.use({ignoreHTTPSErrors: true, actionTimeout: 12_000})
 

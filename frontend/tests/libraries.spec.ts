@@ -11,7 +11,7 @@ async function openLibraries(page: Page) {
 async function login(page: Page) {
   await page.goto('/')
   await page.getByLabel('Kullanıcı adı', {exact: true}).fill('admin')
-  await page.getByLabel('Parola', {exact: true}).fill(process.env.WIREQUARRY_ADMIN_PASSWORD ?? 'fixture admin access phrase!')
+  await page.getByLabel('Parola', {exact: true}).fill(process.env.WIREQUARRY_ADMIN_PASSWORD!)
   await page.getByRole('button', {name: 'Oturum aç', exact: true}).click()
   const tour = page.getByRole('region', {name: 'İlk kullanım turu'})
   await page.addLocatorHandler(tour, () => tour.getByRole('button', {name: 'Tekrar gösterme'}).click())

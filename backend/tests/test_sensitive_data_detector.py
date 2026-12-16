@@ -116,7 +116,7 @@ def test_protocol_context(raw, protocol, expected, stock_profile):
     (b"heroku_" + b"0123456789abcdef0123456789abcdef", "KEY-013"),
     (b"npm_" + b"Q7m4p2J9r8N6c5S3t1V0L4F8h2X7z3B6k2D9", "KEY-014"),
     (b"sk-proj-" + b"Q7m4p2J9r8N6c5S3t1V0L4F8h2X7z3B6k2D9", "KEY-015"),
-    (b"apikey=qY9N8D5br1a7VuzkfM2eLwW0", "KEY-016"),
+    (b"apikey=" + base64.b64encode(bytes(range(18))), "KEY-016"),
 ])
 def test_vendor_key_shapes_remain_masked(raw, expected, stock_profile):
     found = [row for row in detect_sensitive_data(raw, profile=stock_profile) if row["finding"]["rule_id"] == expected]
@@ -224,7 +224,10 @@ def test_credentials_masked_and_wrappers_preserve_wire_offsets(stock_profile):
     assert "base64_wrapper" in wrapped["finding"]["validators_passed"]
     assert secret.decode() not in json.dumps(wrapped)
 
-    jwt = "eyJhbGciOiJub25lIn0.eyJzdWIiOiJ1bml0In0."
+    def segment(data):
+        return base64.urlsafe_b64encode(json.dumps(data).encode()).rstrip(b"=").decode()
+
+    jwt = segment({"alg": "none"}) + "." + segment({"sub": "unit"}) + "."
     assert jwt_check(jwt) and "KEY-010" in rule_ids(jwt.encode(), stock_profile)
     assert not jwt_check("eyJvb3Bz.eyJzdWIiOiJ1bml0In0.")
     rng = random.Random(4096)
