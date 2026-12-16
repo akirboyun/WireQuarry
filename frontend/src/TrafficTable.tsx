@@ -148,6 +148,7 @@ function tableColumns({t, language, number, bytes, time}: ReturnType<typeof useL
       {key: 'web_matches', title: 'Reklam ve takip eşleşmeleri', width: '1.4fr', minWidth: '13rem', value: r => <WebMatches transaction={r as HttpTransaction}/>},
     ],
     alerts: [
+      {key: 'alert_number', title: 'Alarm numarası', width: '1.25fr', minWidth: '10.5rem', value: r => mono((r as Alert).alert_number)},
       {key: 'severity', title: 'Önem', width: '.9fr', value: r => <Risk level={(r as Alert).severity}/>},
       {key: 'ts', title: 'Zaman', width: '.8fr', minWidth: clockWidth, value: r => mono(time((r as Alert).ts))},
       {key: 'rule', title: 'Kural', width: '1.6fr', value: r => alertTitle(r as Alert, t, language)},

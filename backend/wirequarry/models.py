@@ -350,7 +350,7 @@ hostlist_scans = Table(
     Column("skipped_packets", Integer, nullable=False), Column("added_alerts", Integer, nullable=False),
 )
 alerts = table(
-    "alerts", ref("session_id", "sessions.id"), ref("flow_id", "flows.id"),
+    "alerts", Column("alert_number", String), ref("session_id", "sessions.id"), ref("flow_id", "flows.id"),
     ref("packet_id", "packets.id"), Column("rule", String), Column("severity", String),
     Column("description", String), Column("ts", Float),
     ref("saved_rule_id", "saved_alert_rules.id", True),
@@ -521,6 +521,18 @@ def initialize(engine):
         ):
             if name not in alert_columns:
                 conn.exec_driver_sql(f"ALTER TABLE alerts ADD COLUMN {name} {sql_type}")
+        if "alert_number" not in alert_columns:
+            conn.exec_driver_sql("ALTER TABLE alerts ADD COLUMN alert_number TEXT")
+        # SQLite cannot add a non-constant default to an existing table.
+        number = "CAST(1000000000000000 + (random() & 4503599627370495) AS TEXT)"
+        conn.exec_driver_sql(f"UPDATE alerts SET alert_number={number} WHERE alert_number IS NULL")
+        conn.exec_driver_sql("CREATE UNIQUE INDEX IF NOT EXISTS ux_alert_number ON alerts(alert_number)")
+        conn.exec_driver_sql(f"""
+            CREATE TRIGGER IF NOT EXISTS assign_alert_number AFTER INSERT ON alerts
+            WHEN NEW.alert_number IS NULL BEGIN
+                UPDATE alerts SET alert_number={number} WHERE id=NEW.id;
+            END
+        """)
         if "status" not in alert_columns:
             conn.exec_driver_sql("ALTER TABLE alerts ADD COLUMN status TEXT NOT NULL DEFAULT 'new'")
             conn.exec_driver_sql("""

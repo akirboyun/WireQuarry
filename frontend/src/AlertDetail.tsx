@@ -11,6 +11,12 @@ import {useLanguage} from './i18n'
 import TrafficTable, {ProtocolBadge, Risk, type Selection} from './TrafficTable'
 import {Button, Fields, Loading} from './ui'
 
+type DhcpEvidence = {
+  source_name: string | null; source_mac: string | null; source_ip: string | null
+  client_mac: string | null; requested_ip: string | null; message_type: string
+  previous_hostname: string | null; previous_packet_id: number | null; hostname: string | null
+}
+
 export type AlarmPacketScope = {filter: string; columnFilters: ColumnFilters; protocol?: FilterValue; trafficDevices?: DeviceSelection}
 
 export default function AlertDetail({alert, session, hidden, close, update, selectRecord, activePacketId, search, reportScope}: {
@@ -34,7 +40,7 @@ export default function AlertDetail({alert, session, hidden, close, update, sele
   })
   const timing = useQuery({
     queryKey: ['session', session, 'alert-timing', alert.id, hidden],
-    queryFn: ({signal}) => api<{timing: {start: number; end: number; samples: number; mean: number;
+    queryFn: ({signal}) => api<{dhcp?: DhcpEvidence | null; timing: {start: number; end: number; samples: number; mean: number;
       cv_percent: number | null; packet_ids: number[]; limited: boolean} | null}>(
       path(session, `alerts/${alert.id}/timing`, {include_hidden: hidden}), {signal}),
   })
@@ -48,6 +54,7 @@ export default function AlertDetail({alert, session, hidden, close, update, sele
     }
   }, [alert.status, mutate])
   const actions = allowedAlertActions(alert)
+  const dhcp = timing.data?.dhcp
   const linked = flow.data
   const hasRelation = linked?.src_device_id != null && linked.dst_device_id != null && linked.src_device_id !== linked.dst_device_id
 
@@ -68,9 +75,25 @@ export default function AlertDetail({alert, session, hidden, close, update, sele
         ['Etki', alert.explanation?.[`impact_${language}`] || t('Eklenmemiş')],
         ['Çözüm', alert.explanation?.[`solution_${language}`] || t('Eklenmemiş')],
       ]}/></div>
-      <Fields items={[[ 'Alarm', '#' + alert.id], ['Zaman', time(alert.ts)], ['Paket', alert.packet_id ? packetLink(alert.packet_id) : '—'],
+      <Fields items={[['Alarm numarası', alert.alert_number], ['Zaman', time(alert.ts)], ['Paket', alert.packet_id ? packetLink(alert.packet_id) : '—'],
         ...(alert.saved_rule_id != null ? [['Eşleşen paket', number(alert.match_count)] as [string, string]] : [])]}/>
       {openPacket.isError && <p className="form-error" role="alert">{t(openPacket.error.message)}</p>}
+      {dhcp && <section className="alert-detail-section" aria-labelledby="dhcp-evidence">
+        <h3 id="dhcp-evidence">{t('DHCP ayrıntıları')}</h3>
+        <Fields items={[
+          ['Kaynak cihaz', dhcp.source_name],
+          ['Kaynak MAC', dhcp.source_mac],
+          ...(dhcp.client_mac && dhcp.source_mac !== dhcp.client_mac ? [['İstemci MAC', dhcp.client_mac] as [string, string]] : []),
+          ['DHCP mesaj türü', dhcp.message_type],
+          ['Kaynak IP', dhcp.source_ip],
+          ['Talep edilen IP adresi', dhcp.requested_ip],
+          ['Önceki hostname', dhcp.previous_hostname],
+          ['Yeni hostname', dhcp.hostname],
+          ['Önceki hostname paketi', dhcp.previous_packet_id ? packetLink(dhcp.previous_packet_id) : null],
+        ]}/>
+        {dhcp.source_ip === '0.0.0.0' && <small className="muted">{t('İstemci henüz IP adresi almamış olabilir. Talep edilen adres DHCP seçeneklerinden okunur.')}</small>}
+      </section>}
+      {timing.data?.dhcp === null && <small>{t('DHCP paket ayrıntıları alınamadı.')}</small>}
       {timing.data?.timing && <section className="alert-detail-section">
         <h3>{t('Zaman düzenliliği')}</h3>
         <Fields items={[

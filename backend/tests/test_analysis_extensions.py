@@ -224,3 +224,34 @@ def test_http_events_page_even_without_packet_events(tmp_path, capture):
         second = client.get(route, params={'after': first['after'], 'web_after': first['web_after']}).json()
         assert not second['web_has_more'] and len(second['items']) == 7
         assert first['items'][-1]['transaction_id'] < second['items'][0]['transaction_id']
+
+
+def test_dhcp_alert_history_and_requested_ip(tmp_path):
+    trace = BytesIO()
+    writer = dpkt.pcap.Writer(trace)
+    for index, (mac, hostname) in enumerate([
+        ("02:00:00:00:00:01", b"first"), ("02:00:00:00:00:02", b"other"),
+        ("02:00:00:00:00:01", None), ("02:00:00:00:00:01", b"second")
+    ]):
+        opts = [(53, b"\x03"), (50, bytes([192, 0, 2, 43]))]
+        if hostname:
+            opts.append((12, hostname))
+        payload = bytes(dpkt.dhcp.DHCP(chaddr=bytes.fromhex(mac.replace(":", "")), opts=opts))
+        raw = packet((mac, "0.0.0.0", ""), ("ff:ff:ff:ff:ff:ff", "255.255.255.255", ""),
+                     dpkt.udp.UDP(sport=68, dport=67, data=payload))
+        writer.writepkt(raw, ts=1796362200 + index)
+    with LocalTestClient(create_app(tmp_path, hostlist_auto=False)) as client:
+        sid = upload(client, ("dhcp.pcap", trace.getvalue()))
+        assert wait(client, sid)["status"] == "ready"
+        base = f"/sessions/{sid}"
+        alarms = client.get(base+"/alerts", params={"state":"all"}).json()["items"]
+        alarm = next(a for a in alarms if a["rule"] == "DHCP-008")
+        response = client.get(base+f'/alerts/{alarm["id"]}/timing').json()
+        evidence = response["dhcp"]
+        assert evidence["source_ip"] == "0.0.0.0"
+        assert evidence["source_mac"] == evidence["client_mac"] == "02:00:00:00:00:01"
+        assert evidence["message_type"] == "Request"
+        assert evidence["requested_ip"] == "192.0.2.43"
+        assert evidence["previous_hostname"] == "first"
+        assert evidence["hostname"] == "second"
+        assert evidence["previous_packet_id"] == alarm["packet_id"] - 3

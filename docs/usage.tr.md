@@ -176,9 +176,15 @@ Ana sayfadaki **Web trafik kategorileri** kartı etiketlenen kayıtları sayar. 
 | Kaynak | Kullanım |
 | --- | --- |
 | [AdGuard HostlistsRegistry](https://github.com/AdguardTeam/HostlistsRegistry#services-metadata) | Alışveriş, yayın, mesajlaşma ve oyun gibi web hizmetleri ile DNS güvenlik listelerinin kaynağı. |
-| [UT1 · Université Toulouse Capitole](https://dsi.ut-capitole.fr/blacklists/) | Alışveriş, haber, yayın ve sosyal ağ listeleri. Kaynak kendi Creative Commons koşullarıyla yayımlanır. |
+| [UT1 · Université Toulouse Capitole](https://dsi.ut-capitole.fr/blacklists/) | Alışveriş, haber, yayın, sosyal ağ, bankacılık, sohbet, oyun, eğitim oyunları, webmail ve VPN. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). |
 | [AdGuard Base ve Tracking Protection](https://adguard.com/kb/general/ad-filtering/adguard-filters/) | Reklam ve takip için istek ve alan adı eşleşmeleri. |
-| [v2fly Domain List Community](https://github.com/v2fly/domain-list-community) | İncelenen yönlendirme odaklı alternatif. Mevcut entegrasyonlara dahil değildir. |
+| [v2fly Domain List Community](https://github.com/v2fly/domain-list-community) | MIT lisanslı listeden desteklenen servis ve kategori kurallarını alır. İndirilen dosyanın SHA-256 özeti doğrulanır. |
+| [Curlie](https://curlie.org/docs/en/rdf.html) | Ana sayfa kayıtlarını Türkçe ve İngilizce dizin dallarıyla eşleştirir. Birden fazla farklı kategori çıkarsa etiketi atlar. Arşiv yaklaşık 170 MiB. [CC BY 3.0](https://curlie.org/docs/en/license.html). |
+| [TRABİS](https://www.trabis.gov.tr/content/gerekliBelgeler) | `gov.tr` altındaki adreslere Kamu etiketi ekler. Yerel kuraldır ve indirme gerektirmez. |
+
+Kuruluma özel kaynaklar için veri dizinindeki isteğe bağlı `reviewed-domains.json` dosyasına her kayıt için `["example.org", "education", "Kaynak adı", "https://example.org/"]` biçiminde bir dizi ekleyin. Dosyanın tamamı bir JSON dizisidir. Sunucu başladığında yüklenir. Kaynak bilgileri kullanıcılara gösterildiğinden yalnızca herkese açık referanslar kullanın.
+
+UT1, Curlie ve V2Fly indirmeleri varsayılan olarak kapalıdır. Her birini ayrı açabilirsiniz. Eski UT1 önbelleği yeni indirme tamamlanana kadar kullanılabilir. Yeni listeler hazır olduğunda mevcut yakalamalar yeniden eşleştirilir.
 
 **Yönetim paneli → Kütüphaneler** ekranında **Kaynak URL** bağlantılarını ve son kontrol zamanlarını görebilirsiniz. DNS güvenliği, HTTP/HTTPS reklam ve takip kuralları ve alan adı kategorilerinin **Dış kaynaktan indir** ayarını ayrı ayrı yönetebilirsiniz. Karttaki **Güncelle** yalnızca o kütüphaneyi sıraya alır. Sıra, indirme ilerlemesi ve sonuç kartta görünür. Diğer kartlardan da güncelleme başlatabilirsiniz. Üstteki **Kütüphaneleri güncelle** indirmesi açık olan tüm listeleri yeniler. Kapattığınız listelerin önceki kopyaları yerel eşleştirmede kullanılmaya devam eder. İndirme sürerken kapatırsanız ayar, ilgili indirme tamamlandığında kaydedildi olarak döner.
 
@@ -191,6 +197,10 @@ Alarmın önem derecesini inceleme sırasını belirlemek için kullanın. Kural
 Paket ayrıntısında kaynak ve hedef cihazla IP bilgileri yer alır. **Akış paketlerini göster** düğmesinin altındaki **HEX görünümü**, saklanan baytları ayrı pencerede açar. Önizleme ilk 1 KiB’ı gösterir. **Paketin tamamını göster** ile kalan baytlara ulaşabilirsiniz. 64 KiB’tan büyük paketlerde aynı pencereden bölümler arasında geçebilirsiniz. Pakette hassas veri bulgusu varsa tek düğme ilgili bulguları listeler.
 
 #### Alarm inceleme
+
+**DHCP ayrıntıları** kaynak cihazı, MAC adresini, mesaj türünü ve paketteki kaynak IP’yi gösterir. Talep edilen IP, DHCP seçeneği 50’den alınır. Önceki hostname bağlantısı aynı yakalamada aynı istemci MAC’i için ad içeren son görünür Discover veya Request paketini açar. Eksik alanlar boş çizgiyle gösterilir.
+
+Her alarmın 16 haneli, benzersiz bir numarası vardır. Bir alarmı bulmak için ilgili yakalamayı açın ve numarayı arama kutusuna veya **Alarm numarası** filtresine yapıştırın. Durum değişse de numara korunur. Gizlenen alarmlar için durum filtresine gizli kayıtları da ekleyin. Kural kodu birden fazla alarmda aynı olabilir.
 
 Alarmlar kritik, yüksek, orta ve düşük önem sırasıyla listelenir. Aynı önem düzeyinde en yeni alarm üstte yer alır. Satıra tıklamak seçer. **Ayrıntı** düğmesi ilgili akışın paketlerini sütun filtreleri, arama ve sayfalamayla açar. İki cihaz tanımlanmışsa aralarındaki bağlantı gösterilir. **Alarmlara dön** liste filtrelerini korur.
 
@@ -482,9 +492,15 @@ The **Web traffic categories** card on the home page counts labeled records. A r
 | Source | Use |
 | --- | --- |
 | [AdGuard HostlistsRegistry](https://github.com/AdguardTeam/HostlistsRegistry#services-metadata) | Web service categories such as shopping, streaming, messaging, and games, plus DNS security lists. |
-| [UT1 · Université Toulouse Capitole](https://dsi.ut-capitole.fr/blacklists/) | Shopping, news, streaming, and social network lists. The source is published under its own Creative Commons terms. |
+| [UT1 · Université Toulouse Capitole](https://dsi.ut-capitole.fr/blacklists/) | Shopping, news, streaming, social networks, banking, chat, games, educational games, webmail and VPN. [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). |
 | [AdGuard Base and Tracking Protection](https://adguard.com/kb/general/ad-filtering/adguard-filters/) | Request and domain matching for advertising and tracking. |
-| [v2fly Domain List Community](https://github.com/v2fly/domain-list-community) | A routing-focused alternative considered during research. It remains outside the current integrations. |
+| [v2fly Domain List Community](https://github.com/v2fly/domain-list-community) | Supported services and categories from the MIT-licensed list. WireQuarry verifies the release SHA-256 checksum. |
+| [Curlie](https://curlie.org/docs/en/rdf.html) | Maps homepage listings from selected Turkish and English branches. Conflicting categories are skipped. The archive is about 170 MiB. [CC BY 3.0](https://curlie.org/docs/en/license.html). |
+| [TRABİS](https://www.trabis.gov.tr/content/gerekliBelgeler) | An offline rule labels domains under `gov.tr` as Government. |
+
+For installation-specific evidence, place an optional `reviewed-domains.json` in the data directory. Use a JSON array of records such as `["example.org", "education", "Source name", "https://example.org/"]`. The server reads it at startup. Use public references only, as users can see the sources.
+
+UT1, Curlie and V2Fly downloads are off by default and can be enabled separately. Existing UT1 cache entries remain available until a successful refresh. WireQuarry reclassifies existing captures when the lists change.
 
 Under **Admin panel → Libraries**, see each **Source URL** and the last check time. Control **Download from external sources** separately for DNS security, HTTP/HTTPS ads and trackers, and domain categories. **Update** on a card queues only that library. The card shows queue status, download progress, and the result. You can request updates from other cards in the meantime. **Update libraries** at the top refreshes all enabled lists. Local matching continues with cached copies. If you disable a library during a download, the settings request finishes after that download completes.
 
@@ -497,6 +513,10 @@ Use severity to decide which alerts to review first. Read the rule name, flow, a
 Packet details show the source and destination devices and IP addresses. **Hex view** under **Show flow packets** opens the stored bytes in a dialog. The preview shows the first 1 KiB. Select **Show full packet** to access the remaining bytes. For packets larger than 64 KiB, use the chunk controls in the same dialog. When the packet has sensitive data findings, one button opens their list.
 
 #### Review alerts
+
+**DHCP details** shows the source device, MAC address, message type and original source IP. The requested IP comes from DHCP option 50. The previous hostname link opens the last visible Discover or Request carrying a name for that client MAC in this capture. A dash indicates missing data.
+
+Each alert has a unique 16-digit number. Open the capture and paste the number into search or the **Alert number** filter. The number stays the same when the status changes. Include hidden records in the status filter when looking for hidden alerts. Multiple alerts can share the same rule code.
 
 Alerts are sorted by critical, high, medium, and low severity, then newest first within each severity. Clicking a row selects it. **Detail** opens the flow’s packets with column filters, search, and pagination. When both devices are known, their connection is shown as well. **Back to alerts** preserves the list filters.
 

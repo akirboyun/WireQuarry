@@ -10,7 +10,11 @@ case "$action" in
 esac
 [ "$#" -le 1 ] || exit 2
 
-project=${COMPOSE_PROJECT_NAME:-wirequarry}
+project=${COMPOSE_PROJECT_NAME:-}
+if [ -z "$project" ] && [ -f .wirequarry/project-name ]; then
+  project=$(cat .wirequarry/project-name)
+fi
+project=${project:-wirequarry}
 case "$project" in
   [!a-z0-9]*|*[!a-z0-9_-]*) echo 'Invalid COMPOSE_PROJECT_NAME.' >&2; exit 2 ;;
 esac

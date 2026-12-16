@@ -6,7 +6,7 @@ from typing import Literal
 
 from sqlalchemy import select
 
-from . import dns_reputation, domain_categories, hostlists, web_classification, web_domains, web_filters
+from . import curlie, dns_reputation, domain_categories, hostlists, ut1, v2fly, web_classification, web_domains, web_filters
 from .accounts import audit
 from .database import serial_write
 from .models import workspace_settings
@@ -16,13 +16,17 @@ POLL_SECONDS = 30
 RETRY_SECONDS = 15 * 60
 DOWNLOADS_DISABLED = "Kütüphane indirmeleri kapalı."
 DISABLED_SETTING = "library_downloads_disabled"
-LibraryName = Literal["dns", "web", "categories"]
-DOWNLOAD_SETTINGS = {name: f"{DISABLED_SETTING}:{name}" for name in ("dns", "web", "categories")}
+LibraryName = Literal["dns", "web", "categories", "ut1", "v2fly", "curlie"]
+DOWNLOAD_SETTINGS = {name: f"{DISABLED_SETTING}:{name}" for name in ("dns", "web", "categories", "ut1", "v2fly", "curlie")}
+OPT_IN = {name: "library_enabled:"+name for name in ("ut1","v2fly", "curlie")}
 DOWNLOAD_SOURCES = {
     "dns": [{"name": "AdGuard HostlistsRegistry", "url": hostlists.CATALOG_URL}],
     "web": [{"name": name, "url": url} for _, name, url in web_filters.LISTS],
     "categories": [
-        {"name": "AdGuard Services", "url": domain_categories.ADGUARD},
+        {"name": "AdGuard Services", "url": domain_categories.ADGUARD}],
+    "curlie": [{"name":"Curlie · CC BY 3.0","url":curlie.URL}],
+    "v2fly": [{"name":"V2Fly · MIT","url":v2fly.URL},{"name":"SHA-256","url":v2fly.CHECKSUM}],
+    "ut1": [
         *({"name": f"UT1 · {key}", "url": f"{domain_categories.UT1}{key}.tar.gz"}
           for key in domain_categories.UT1_GROUPS),
     ],
@@ -63,6 +67,9 @@ class HostlistService:
         self.snapshot = None
         self.web = None
         self.categories = None
+        self.ut1 = self.v2fly = self.curlie = self.reviewed = None
+        self.curlie_retry_at = 0
+        self.ut1_retry_at = self.v2fly_retry_at = 0
         self.phase = "idle"
         self.checked_cache = False
         self.retry_at = 0
@@ -84,11 +91,11 @@ class HostlistService:
 
     def initialize(self):
         with self.engine.connect() as conn:
-            disabled = set(conn.scalars(select(workspace_settings.c.key).where(
-                workspace_settings.c.key.in_((DISABLED_SETTING, *DOWNLOAD_SETTINGS.values()))
+            settings = set(conn.scalars(select(workspace_settings.c.key).where(
+                workspace_settings.c.key.in_((DISABLED_SETTING, *DOWNLOAD_SETTINGS.values(), *OPT_IN.values()))
             )))
-        if self.network_allowed and DISABLED_SETTING not in disabled:
-            self.enabled_downloads = {name for name, key in DOWNLOAD_SETTINGS.items() if key not in disabled}
+        if self.network_allowed and DISABLED_SETTING not in settings:
+            self.enabled_downloads = {name for name, key in DOWNLOAD_SETTINGS.items() if key not in settings and (name not in OPT_IN or OPT_IN[name] in settings)}
 
     @property
     def network_enabled(self):
@@ -96,10 +103,11 @@ class HostlistService:
 
     def save_network_setting(self, enabled, downloads, actor):
         keys = [key for name, key in DOWNLOAD_SETTINGS.items() if name not in downloads] if downloads else [DISABLED_SETTING]
+        keys.extend(OPT_IN[name] for name in downloads if name in OPT_IN)
         with self.engine.begin() as conn:
             serial_write(conn)
             conn.execute(workspace_settings.delete().where(
-                workspace_settings.c.key.in_((DISABLED_SETTING, *DOWNLOAD_SETTINGS.values()))
+                workspace_settings.c.key.in_((DISABLED_SETTING, *DOWNLOAD_SETTINGS.values(), *OPT_IN.values()))
             ))
             if keys:
                 conn.execute(workspace_settings.insert(), [{"key": key} for key in keys])
@@ -125,6 +133,9 @@ class HostlistService:
             elif self.automatic:
                 self.start()
 
+    def category_catalog(self):
+        return domain_categories.Combined(self.categories,self.ut1,self.v2fly,self.curlie,domain_categories.TRABIS,self.reviewed)
+
     def status(self):
         return {"phase": self.phase, "queued": bool(self.queued_downloads), "finished": self.finished, "added_alerts": self.added,
                 "errors": self.errors, "checked_at": self.snapshot.checked_at if self.snapshot else None,
@@ -136,7 +147,10 @@ class HostlistService:
                 "library_updates": self.library_updates.copy(), "download_sources": DOWNLOAD_SOURCES,
                 "automatic_enabled": self.network_enabled and self.automatic,
                 "categories_checked_at": self.categories.checked_at if self.categories else None,
-                "category_sources": self.categories.public() if self.categories else []}
+                "ut1_checked_at": self.ut1.checked_at if self.ut1 else None,
+                "curlie_checked_at": self.curlie.checked_at if self.curlie else None,
+                "v2fly_checked_at": self.v2fly.checked_at if self.v2fly else None,
+                "category_sources": [url for catalog in self.category_catalog().catalogs for url in catalog.public()]}
 
     def start(self, requested=None, preferred=None):
         if self.stopping:
@@ -182,11 +196,18 @@ class HostlistService:
             self.snapshot = await asyncio.to_thread(load_cache, hostlists, self.directory)
             self.web = await asyncio.to_thread(load_cache, web_filters, self.directory)
             self.categories = await asyncio.to_thread(load_cache, domain_categories, self.directory)
+            self.ut1 = await asyncio.to_thread(load_cache, ut1, self.directory)
+            self.v2fly = await asyncio.to_thread(load_cache, v2fly, self.directory)
+            self.curlie = await asyncio.to_thread(load_cache, curlie, self.directory)
+            self.reviewed = domain_categories.reviewed(self.directory)
             self.checked_cache = True
         force = requested is not None
         sources = (
             ("dns", hostlists.refresh, "snapshot", "retry_at", self.scan_retry, UPDATE_FAILED, (self.snapshot,)),
             ("web", web_filters.refresh, "web", "web_retry_at", self.web_scan_retry, WEB_UPDATE_FAILED, ()),
+            ("ut1", ut1.refresh, "ut1", "ut1_retry_at", self.web_scan_retry, CATEGORY_UPDATE_FAILED, ()),
+            ("curlie", curlie.refresh, "curlie", "curlie_retry_at", self.web_scan_retry, CATEGORY_UPDATE_FAILED, ()),
+            ("v2fly", v2fly.refresh, "v2fly", "v2fly_retry_at", self.web_scan_retry, CATEGORY_UPDATE_FAILED, ()),
             ("categories", domain_categories.refresh, "categories", "category_retry_at",
              self.web_scan_retry, CATEGORY_UPDATE_FAILED, ()),
         )
@@ -222,8 +243,9 @@ class HostlistService:
                     self.scan_retry[sid] = monotonic() + RETRY_SECONDS
                     if SCAN_FAILED not in errors:
                         errors.append(SCAN_FAILED)
-        if self.web or self.categories:
-            generation = "v2:" + ":".join(snapshot.generation if snapshot else "-" for snapshot in (self.web, self.categories))
+        combined = self.category_catalog()
+        if self.web or combined.catalogs:
+            generation = "v3:" + ":".join(snapshot.generation if snapshot else "-" for snapshot in (self.web, combined))
             pending = await asyncio.to_thread(web_classification.pending_sessions, self.engine, generation, preferred)
             for sid in pending:
                 if self.stopping or (not force and monotonic() < self.web_scan_retry.get(sid, 0)):
@@ -231,7 +253,7 @@ class HostlistService:
                 self.phase = "classifying"
                 scanned = True
                 try:
-                    if await asyncio.to_thread(web_classification.scan_session, self.engine, sid, generation, self.web, self.categories):
+                    if await asyncio.to_thread(web_classification.scan_session, self.engine, sid, generation, self.web, combined):
                         self.web_revision += 1
                     self.web_scan_retry.pop(sid, None)
                 except Exception:
@@ -289,7 +311,7 @@ class HostlistService:
 
     async def loop(self):
         while True:
-            if self.automatic or len(self.enabled_downloads) < len(DOWNLOAD_SETTINGS):
+            if not self.checked_cache or self.automatic or len(self.enabled_downloads) < len(DOWNLOAD_SETTINGS):
                 self.start()
             await asyncio.sleep(POLL_SECONDS)
 

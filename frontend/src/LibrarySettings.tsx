@@ -11,9 +11,16 @@ const catalogs = [
   {id: 'web', title: 'HTTP/HTTPS reklam ve takip listeleri',
     description: 'HTTP isteklerinin URL’sini ve HTTP/HTTPS trafiğinde görülen alan adlarını reklam ve takip kurallarıyla eşleştirir.',
     timestamp: 'web_checked_at'},
-  {id: 'categories', title: 'Alan adı kategorileri',
-    description: 'Alan adlarını alışveriş, haber, yayın ve sosyal ağ gibi kategorilerle etiketler.',
+  {id: 'categories', title: 'AdGuard Services',
+    description: 'Alan adlarını hizmet sağlayıcı ve web kategorisiyle eşleştirir.',
     timestamp: 'categories_checked_at'},
+  {id:'ut1',title:'UT1 · Toulouse Capitole',
+    description:'Bankacılık, oyun, sohbet, webmail, VPN ve eğitim oyunları dahil on kategoriyi yerelde eşleştirir. CC BY-SA 4.0.',
+    timestamp:'ut1_checked_at'},
+  {id:'v2fly',title:'V2Fly',
+    description:'Servis ve kategori listelerindeki alan adlarını eşleştirir. Güncellemeden önce SHA-256 özeti doğrulanır. MIT.',
+    timestamp:'v2fly_checked_at'},
+  {id:'curlie', title:'Curlie', description:'Dizindeki ana sayfaları kategoriyle eşleştirir. İndirme yaklaşık 170 MiB. CC BY 3.0.', timestamp:'curlie_checked_at'},
 ] as const
 
 export default function LibrarySettings({library, error, retry, refreshing, refresh, sessionId}: {
@@ -56,6 +63,7 @@ export default function LibrarySettings({library, error, retry, refreshing, refr
     <p className="muted library-download-note">
       {t('WireQuarry liste dosyalarını HTTPS üzerinden indirir ve yerelde saklar. Eşleştirme sunucuda yapılır. PCAP dosyaları ve yakalanan trafik liste sağlayıcılarına gönderilmez.')}
     </p>
+    <p className="muted library-download-note"><a href="https://www.trabis.gov.tr/content/gerekliBelgeler" target="_blank" rel="noreferrer">TRABİS</a> · {t('gov.tr alan adları indirme gerektirmeden Kamu olarak etiketlenir.')}</p>
     <div className="library-catalogs" data-tour="library-sources">
       {catalogs.map(catalog => <LibraryCard key={catalog.id} catalog={catalog} library={library}
         sessionId={sessionId} saving={save.isPending}

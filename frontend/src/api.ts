@@ -14,7 +14,7 @@ export interface Reanalysis {
 }
 export interface HostlistSource {name: string; version: string; url: string}
 export const hostlistKey = ['hostlist-library'] as const
-export type LibraryName = 'dns' | 'web' | 'categories'
+export type LibraryName = 'dns' | 'web' | 'categories' | 'ut1' | 'v2fly' | 'curlie'
 export type LibraryUpdate =
   | {state: 'idle' | 'queued' | 'updating' | 'success'}
   | {state: 'error'; error: string}
@@ -26,6 +26,7 @@ export interface HostlistStatus {
   download_sources: Record<LibraryName, {name: string; url: string}[]>;
   library_updates: Record<LibraryName, LibraryUpdate>;
   web_checked_at: string | null; web_revision: number;
+  ut1_checked_at?: string | null; curlie_checked_at?: string | null; v2fly_checked_at?: string | null;
   categories_checked_at?: string | null; category_sources?: string[];
   web_sources: (HostlistSource & {category: WebCategory; domain_rules: number; request_rules: number; unsupported: number})[];
 }
@@ -119,6 +120,7 @@ export interface HttpTransaction {
   http_packets?: number | null; https_packets?: number | null; dns_packets?: number | null;
 }
 export interface Alert {
+  alert_number: string;
   id: number; rule: string; rule_name: string; severity: Severity; description: string;
   flow_id: number; packet_id: number; app_protocol: string; ts: number;
   saved_rule_id: number | null; status: AlertStatus; hidden: boolean; match_count: number;

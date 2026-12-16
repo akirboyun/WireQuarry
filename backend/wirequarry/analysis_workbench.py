@@ -19,7 +19,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import and_, case, func, literal, or_, select, union_all
 from .database import insert
 
-from . import accounts, alert_rules, queries
+from . import accounts, alert_rules, dhcp_evidence, queries
 from .capture import Frame, decode
 from .http_inspector import HttpInspector
 from .models import alerts, flows, hidden_packets, http_transactions, packets, protocol_events, saved_alert_rules, sessions, tls_fingerprint_samples
@@ -118,11 +118,8 @@ def fingerprint_history(conn, account, sid, hidden):
     return {"algorithm": JA4_VERSION, "items": rows[:100], "limited": len(rows) > 100}
 
 
-def alert_timing(conn, sid, aid, hidden):
-    a, p, e = alerts.c, packets.c, protocol_events.c
-    alert = conn.execute(queries.alert_query(sid, hidden, state="all").where(a.id == aid)).mappings().one_or_none()
-    if not alert:
-        raise HTTPException(404, "Alarm bulunamadı.")
+def alert_timing(conn, sid, alert, hidden):
+    p, e = packets.c, protocol_events.c
     if alert["saved_rule_id"] is not None:
         definitions = conn.execute(select(saved_alert_rules).where(saved_alert_rules.c.id == alert["saved_rule_id"])).mappings().all()
     else:
@@ -366,7 +363,14 @@ def make_router(engine, directory, capture_access, session):
     def timing(sid: int, alert_id: int, include_hidden: bool = False):
         with engine.connect() as conn:
             session(conn, sid, True)
-            return {"timing": alert_timing(conn, sid, alert_id, include_hidden)}
+            scope = queries.alert_query(sid, include_hidden, state="all")
+            alert = conn.execute(scope.where(alerts.c.id == alert_id)).mappings().one_or_none()
+            if not alert:
+                raise HTTPException(404, "Alarm bulunamadı.")
+            result = {"timing": alert_timing(conn, sid, alert, include_hidden)}
+            if alert["packet_id"] and (alert["app_protocol"] == "DHCP" or alert["rule"].startswith("DHCP-")):
+                result["dhcp"] = dhcp_evidence.evidence(conn, directory, sid, alert["packet_id"], include_hidden)
+            return result
 
     @router.post("/analysis/fingerprints")
     def fingerprints_scan(sid: int, include_hidden: bool = False,

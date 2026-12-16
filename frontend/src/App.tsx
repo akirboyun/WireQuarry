@@ -109,8 +109,14 @@ export default function App({account, accountChanged}: {account: Account; accoun
   const {language, t, number} = useLanguage()
   const qc = useQueryClient()
   const [sessionId, setSessionId] = useState(() => Number(sessionStorage.getItem(sessionKey) ?? sessionStorage.getItem(`packetlens.session.${account.id}`)) || 0)
+  const lastTab=sessionKey+'.tab'
+  const savedTab=sessionStorage.getItem(lastTab) as Tab|null
+  const resume=savedTab && (savedTab==='investigations'||(savedTab!=='administration'&&navigationLabel(savedTab)))
   const [tab, setTab] = useState<Tab>(() => admin && window.location.hash === administrationHash ? 'administration' :
-    workspacePageFromHash(window.location.hash) ?? currentCatalog() ?? 'dashboard')
+    workspacePageFromHash(window.location.hash) ?? currentCatalog() ?? (resume && savedTab ? savedTab : 'dashboard'))
+  useEffect(()=>{
+    sessionStorage.setItem(lastTab,tab==='domain-detail'||tab==='domain-graph'?'http':tab)
+  },[lastTab,tab])
   const administration = tab === 'administration'
   const workspacePage = isWorkspacePage(tab)
   const activeTab = useRef(tab)
@@ -261,7 +267,7 @@ export default function App({account, accountChanged}: {account: Account; accoun
   const libraryActivity = library?.phase === 'scanning' ? 'DNS sorguları taranıyor…' :
     library?.phase === 'counting' ? 'Paketlerdeki alan adları sayılıyor…' :
     library?.phase === 'classifying' ? 'HTTP/HTTPS kayıtları eşleştiriliyor…' : 'Kütüphaneler güncelleniyor…'
-  const checkedAt = [library?.checked_at, library?.web_checked_at, library?.categories_checked_at]
+  const checkedAt = [library?.checked_at, library?.web_checked_at, library?.categories_checked_at, library?.ut1_checked_at, library?.v2fly_checked_at, library?.curlie_checked_at]
     .filter((date): date is string => !!date).sort().at(-1)
   const lastLibraryUpdate = checkedAt ? new Date(checkedAt).toLocaleString(language === 'tr' ? 'tr-TR' : 'en-US') : undefined
   const rescan = useMutation({

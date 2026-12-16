@@ -94,6 +94,13 @@ CREATE INDEX IF NOT EXISTS ix_account_audit_target ON account_audit(target_id, a
 CREATE INDEX IF NOT EXISTS ix_sessions_owner ON sessions(owner_id, id);
 CREATE INDEX IF NOT EXISTS ix_http_session_ts ON http_transactions(session_id, ts DESC, id);
 CREATE INDEX IF NOT EXISTS ix_http_session_id ON http_transactions(session_id, id);
+-- A separate text reference keeps numeric IDs and foreign keys stable.
+ALTER TABLE alerts ADD COLUMN IF NOT EXISTS alert_number TEXT;
+ALTER TABLE alerts ALTER COLUMN alert_number SET DEFAULT
+    ((1000000000000000 + ('x' || right(replace(gen_random_uuid()::text, '-', ''), 13))::bit(52)::bigint)::text);
+UPDATE alerts SET alert_number = DEFAULT WHERE alert_number IS NULL;
+ALTER TABLE alerts ALTER COLUMN alert_number SET NOT NULL;
+CREATE UNIQUE INDEX IF NOT EXISTS ux_alert_number ON alerts(alert_number);
 CREATE INDEX IF NOT EXISTS ix_alert_replay_match ON alerts(session_id, rule, flow_id, ts);
 CREATE INDEX IF NOT EXISTS ix_alert_replay_packet ON alerts(session_id, rule, packet_id);
 CREATE INDEX IF NOT EXISTS ix_flow_session_packets ON flows(session_id, packets DESC, id);

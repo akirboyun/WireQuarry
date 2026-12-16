@@ -141,6 +141,7 @@ def http_columns(zone):
 def alert_columns(zone):
     a, f = alerts.c, flows.c
     return {
+        "alert_number": _id(a.alert_number),
         "severity": _severity(a.severity),
         "ts": _clock(a.ts, zone),
         "description": (a.description, a.rule),

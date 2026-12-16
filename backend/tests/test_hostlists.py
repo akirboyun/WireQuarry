@@ -175,19 +175,19 @@ def test_library_selection_controls_manual_and_automatic_downloads(monkeypatch, 
         assert client.put(library + "/settings", json={"network_enabled": False}).status_code == 200
     with TestClient(create_app(tmp_path)) as client:
         response = client.put(library + "/settings", json={"library": "web", "network_enabled": True})
-        assert response.json()["downloads_enabled"] == {"dns": False, "web": True, "categories": False}
+        assert response.json()["downloads_enabled"] == {"dns": False, "web": True, "categories": False, "ut1":False, "v2fly":False, "curlie":False}
         assert client.post(library + "/update").status_code == 202
         wait_library(client, 1)
         assert calls == ["web"]
     with TestClient(create_app(tmp_path, hostlist_auto=True)) as client:
-        assert wait_library(client, 1)["downloads_enabled"] == {"dns": False, "web": True, "categories": False}
+        assert wait_library(client, 1)["downloads_enabled"] == {"dns": False, "web": True, "categories": False, "ut1":False, "v2fly":False, "curlie":False}
         assert calls == ["web", "web"]
     calls.clear()
     with TestClient(create_app(tmp_path)) as client:
         for name, enabled in (("web", False), ("dns", True), ("categories", True)):
             assert client.put(library + "/settings", json={"library": name, "network_enabled": enabled}).status_code == 200
         assert client.post(library + "/update").status_code == 202
-        assert wait_library(client, 1)["downloads_enabled"] == {"dns": True, "web": False, "categories": True}
+        assert wait_library(client, 1)["downloads_enabled"] == {"dns": True, "web": False, "categories": True, "ut1":False, "v2fly":False, "curlie":False}
         assert sorted(calls) == ["categories", "dns"]
 
 
@@ -216,7 +216,7 @@ def test_manual_refresh_downloads_only_the_requested_library(monkeypatch, tmp_pa
         try:
             assert started.wait(3)
             assert client.get(library).json()["library_updates"] == {
-                "dns": {"state": "idle"}, "web": {"state": "updating"}, "categories": {"state": "idle"},
+                "dns": {"state": "idle"}, "web": {"state": "updating"}, "categories": {"state": "idle"}, "ut1":{"state":"idle"}, "v2fly":{"state":"idle"}, "curlie":{"state":"idle"},
             }
             assert not client.post(library + "/update", params={"library": "web"}).json()["queued"]
             assert client.post(library + "/update", params={"library": "dns"}).json()["queued"]
@@ -232,7 +232,7 @@ def test_manual_refresh_downloads_only_the_requested_library(monkeypatch, tmp_pa
         assert status["web_checked_at"] == status["checked_at"] == timestamp
         assert status["categories_checked_at"] is None
         assert status["library_updates"] == {
-            "dns": {"state": "success"}, "web": {"state": "success"}, "categories": {"state": "idle"},
+            "dns": {"state": "success"}, "web": {"state": "success"}, "categories": {"state": "idle"}, "ut1":{"state":"idle"}, "v2fly":{"state":"idle"}, "curlie":{"state":"idle"},
         }
         client.put(library + "/settings", json={"library": "categories", "network_enabled": True})
         assert client.post(library + "/update", params={"library": "categories"}).status_code == 202
@@ -274,6 +274,7 @@ def test_bulk_refresh_publishes_each_library_result_before_other_downloads_finis
                 "dns": {"state": "updating"},
                 "web": {"state": "error", "error": hostlist_service.WEB_UPDATE_FAILED},
                 "categories": {"state": "success"},
+                "ut1": {"state":"idle"}, "v2fly":{"state":"idle"}, "curlie":{"state":"idle"},
             }
             assert status["categories_checked_at"] == timestamp
             assert status["web_checked_at"] is None
@@ -360,3 +361,75 @@ def test_automatic_check_rescans_new_captures_with_cached_lists(monkeypatch, tmp
     with TestClient(create_app(tmp_path, hostlist_auto=True)) as client:
         assert client.get(f"/sessions/{sid}/alerts", params={"filter": "sub.threat.example.test"}).json()["total"] == 1
         assert calls == [hostlists.CATALOG_URL, FEED["downloadUrl"], *WEB_URLS]
+
+
+def test_category_cache_migration_and_offline_v2fly(tmp_path):
+    import hashlib
+    import pytest
+    from wirequarry import domain_categories as dc, ut1, v2fly
+    rows = [["shop.test",True,"shopping","UT1",dc.UT1+"shopping.tar.gz"],
+            ["other.test",True,"news","AdGuard",dc.ADGUARD]]
+    dc.save(tmp_path,dc.LEGACY_NAME,rows)
+    assert dc.read_cache(tmp_path).entries==rows[1:]
+    assert ut1.read_cache(tmp_path).entries==rows[:1]
+    release=b'''lists:
+  - name: "category-dev"
+    length: 3
+    rules:
+      - "domain:shop.test"
+      - "full:only.test:@telemetry"
+      - "regexp:.*"
+'''
+    checksum=hashlib.sha256(release).hexdigest().encode()+b"  dlc.dat_plain.yml"
+    verified=v2fly.parse(release,checksum)
+    dc.save(tmp_path,v2fly.CACHE_NAME,verified)
+    with pytest.raises(ValueError,match="checksum"):
+        v2fly.parse(release+b"!",checksum)
+    sources=dc.Combined(dc.read_cache(tmp_path),ut1.read_cache(tmp_path),v2fly.read_cache(tmp_path))
+    assert {x["category"] for x in sources.match("www.shop.test")}=={"software","shopping"}
+    assert {x["category"] for x in sources.match("only.test")}=={"tracking","software"}
+    assert not sources.match("cdn.only.test")
+    assert not sources.match("notshop.test")
+    assert len(dc.UT1_GROUPS)==10
+
+
+def test_new_libraries_are_independent_and_opt_in(tmp_path):
+    path="/libraries/hostlists"
+    with TestClient(create_app(tmp_path)) as client:
+        before=client.get(path).json()["downloads_enabled"]
+        assert not before["ut1"] and not before["v2fly"] and not before["curlie"]
+        response=client.put(path+"/settings",json={"library":"v2fly","network_enabled":True})
+        assert response.json()["downloads_enabled"]==dict(before,v2fly=True)
+        assert client.post(path+"/update",params={"library":"ut1"}).status_code==409
+    with TestClient(create_app(tmp_path)) as client:
+        assert client.get(path).json()["downloads_enabled"]==dict(before,v2fly=True)
+
+
+def test_local_government_and_reviewed_hosts(tmp_path):
+    from wirequarry import domain_categories as dc
+    assert dc.TRABIS.match("www.example.gov.tr")[0]["category"] == "government"
+    for host in ("gov.tr", "notgov.tr", "example.gov.tr.test", "bad..gov.tr"):
+        assert not dc.TRABIS.match(host)
+    file = tmp_path / "reviewed-domains.json"
+    file.write_text(json.dumps([["example.test", "news", "Directory", "https://example.test/"]]))
+    assert dc.reviewed(tmp_path).match("example.test")
+    assert not dc.reviewed(tmp_path).match("cdn.example.test")
+    file.write_text(json.dumps([["example.test", "news", "Directory", "javascript:void(0)"]]))
+    assert dc.reviewed(tmp_path) is None
+
+
+def test_curlie_homepages_conflicts_and_order():
+    import tarfile
+    from wirequarry import curlie
+    archive = io.BytesIO()
+    with tarfile.open(fileobj=archive, mode="w:gz") as tar:
+        for name, content in [
+            ("rdf-demo-c.tsv", "https://www.example.test/\t1\nhttps://x.test/news\t1\n"
+             "https://y.test/\t1\nhttps://y.test/\t2\nhttps://test@z.test/\t2\n"),
+            ("rdf-demo-s.tsv", "1\tWorld/Türkçe/Basın_ve_Yayın/Gazeteler\n2\tShopping/Local\n"),
+        ]:
+            member = tarfile.TarInfo(name)
+            data = content.encode()
+            member.size = len(data)
+            tar.addfile(member, io.BytesIO(data))
+    assert curlie.parse(archive) == [("example.test", False, "news", "Curlie", curlie.SOURCE)]

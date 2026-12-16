@@ -112,7 +112,7 @@ alerts|PUT /sessions/{sid}/alert-rules/builtin/{rule_key}|Bir yerleşik kuralı 
 alerts|POST /sessions/{sid}/alert-rules/preview|Bir kuralın yakalamadaki eşleşmelerini önizler.|Preview a rule’s matches in the capture.|matching_packets · matching_flows · matching_windows (window)
 alerts|PUT /sessions/{sid}/alert-rules/{rule_id}|Bir özel alarm kuralını etkinleştirir veya kapatır.|Enable or disable a custom rule.|id · enabled
 alerts|PATCH /sessions/{sid}/alert-rules/{rule_id}|Özel alarm kuralının koşullarını ve metinlerini düzenler.|Edit a custom rule’s conditions and text.|id · name · severity
-alerts|GET /sessions/{sid}/alerts/{alert_id}/timing|Aralık temelli alarmın örnek paketlerini ve zaman ölçümlerini okur.|Read timing measures and sample packets for an interval-based alert.|timing · packet_ids
+alerts|GET /sessions/{sid}/alerts/{alert_id}/timing|Alarm zaman ölçümlerini getirir. DHCP alarmlarında dhcp nesnesi kaynak cihazı, MAC adresini, talep edilen IP adresini, mesaj türünü ve hostname geçmişini içerir.|Read alert timing. For DHCP alerts the dhcp object includes the source device, MAC, requested IP, message type and hostname history.|timing · packet_ids · dhcp
 sensitive|GET /sessions/{sid}/capture-rules|Hassas veri taramasının yerleşik ve özel regex kurallarını listeler.|List built-in and custom regex rules for sensitive data scans.|builtin · custom
 sensitive|POST /sessions/{sid}/capture-rules|Özel yakalama kuralı ekler.|Save a custom capture rule.|key · name · category · severity
 sensitive|POST /sessions/{sid}/capture-rules/preview|Regex eşleşmelerini örnek metin üzerinde maskeli önizler.|Preview masked regex matches against sample text.|match_count · segments

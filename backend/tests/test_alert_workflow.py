@@ -33,6 +33,11 @@ def test_saved_alarm_priority_and_review_history(tmp_path, capture):
         rule = response.json()
         listed = client.get(f"{url}/alerts").json()["items"]
         assert [item["severity"] for item in listed] == ["high", "low"]
+        numbers = [row["alert_number"] for row in listed]
+        assert len(set(numbers)) == 2 and all(n.isdigit() and len(n) == 16 for n in numbers)
+        for params in ({"filter": numbers[0]}, {"filter": "#"+numbers[0]},
+                       {"column_filters": '{"alert_number":"'+numbers[0]+'"}'}):
+            assert client.get(f"{url}/alerts", params=params).json()["items"] == [listed[0]]
         built_in_explanation = listed[0]["explanation"]
         assert all(built_in_explanation[f"{field}_{language}"] for field in ("summary", "impact", "solution")
                    for language in ("tr", "en"))
