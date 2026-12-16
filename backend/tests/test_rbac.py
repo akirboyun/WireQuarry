@@ -75,6 +75,7 @@ def test_capture_ownership_across_analysis_routes_and_global_permissions(tmp_pat
             assert alice.get("/workspace").json()["has_own_capture"]
 
             left_url, right_url = f"/sessions/{left}", f"/sessions/{right}"
+            assert bob.get(left_url + "/web-classification").status_code == 404
             packet = alice.get(left_url + "/packets").json()["items"][0]
             packet_id, flow_id = packet["id"], packet["stream_id"]
             device = next(row for row in alice.get(left_url + "/devices").json() if row["id"] == packet["src_device_id"])
@@ -93,6 +94,8 @@ def test_capture_ownership_across_analysis_routes_and_global_permissions(tmp_pat
             assert bob.get(f"{right_url}/packets/{packet_id}/hex").status_code == 404
             assert bob.post(left_url + f"/flows/{flow_id}/files/1", json={"sha256": "0" * 64}).status_code == 404
             assert bob.post(left_url + "/export", json={"format": "pcapng"}).status_code == 404
+            for view in ("devices", "flows", "packets", "timeline", "findings"):
+                assert bob.get(left_url + "/iot?view=" + view).status_code == 404
             assert bob.post(left_url + "/alerts/reanalysis").status_code == 404
             assert bob.post("/sessions/import", files={"file": (capture[0], capture[1])},
                             data={"rules_session_id": left}).status_code == 404

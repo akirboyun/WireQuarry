@@ -752,12 +752,38 @@ def create_app(directory=None, *, hostlist_auto=False, hostlist_network=True,
         except WebSocketDisconnect:
             pass
 
+    @scoped_router.get("/sessions/{sid}/web-classification")
+    def web_classification_status(sid: int):
+        from hashlib import sha256
+        from .models import web_classification_scans
+        scan = web_classification_scans.c
+        with engine.connect() as conn:
+            session(conn, sid, True)
+            stored = conn.scalar(select(scan.generation).where(scan.session_id == sid))
+        active = hostlist_library.current_capture
+        progress = None
+        if active and active[0] == sid:
+            progress = dict(total_captures=1, completed_captures=0, total_records=active[2],
+                            processed_records=active[1], failed_captures=0)
+        return {"revision": sha256((stored or "").encode()).hexdigest(), "classification": progress}
+
     @scoped_router.get("/sessions/{sid}/summary")
     def summary(sid: int, include_hidden: bool = False):
         sync_alerts(sid)
         with engine.begin() as conn:
             item = session(conn, sid, True)
             return {**public_session(item), **queries.summary(conn, sid, include_hidden)}
+
+    @scoped_router.get("/sessions/{sid}/iot")
+    def iot(sid: int, view: Literal["devices", "packets", "flows", "timeline", "findings"] = "devices",
+            delivery: Literal["unicast", "multicast", "broadcast", "unknown"] | None = None,
+            mac: Annotated[str | None, Query(pattern=r"^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$")] = None,
+            include_hidden: bool = False, page: Page = 1, page_size: PageSize = 50):
+        from .iot_review import review
+        with engine.connect() as conn:
+            session(conn, sid, True)
+            return review(conn, root, sid, include_hidden, view, delivery, mac.lower() if mac else None,
+                          page, page_size)
 
     @scoped_router.get("/sessions/{sid}/devices")
     def device_list(sid: int, include_hidden: bool = False, filter: Search = "", protocol: ProtocolChoices = None):

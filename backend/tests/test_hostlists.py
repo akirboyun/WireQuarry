@@ -267,13 +267,13 @@ def test_bulk_refresh_publishes_each_library_result_before_other_downloads_finis
             while time.monotonic() < deadline:
                 status = client.get(library).json()
                 updates = status["library_updates"]
-                if updates["web"]["state"] == "error" and updates["categories"]["state"] == "success":
+                if updates["web"]["state"] == "error" and updates["categories"]["state"] == "processing":
                     break
                 time.sleep(.02)
             assert updates == {
                 "dns": {"state": "updating"},
                 "web": {"state": "error", "error": hostlist_service.WEB_UPDATE_FAILED},
-                "categories": {"state": "success"},
+                "categories": {"state": "processing"},
                 "ut1": {"state":"idle"}, "v2fly":{"state":"idle"}, "curlie":{"state":"idle"},
             }
             assert status["categories_checked_at"] == timestamp
@@ -282,6 +282,7 @@ def test_bulk_refresh_publishes_each_library_result_before_other_downloads_finis
             release.set()
         status = wait_library(client, 1)
         assert status["library_updates"]["dns"] == {"state": "success"}
+        assert status["library_updates"]["categories"]["state"] == "success"
         assert status["errors"] == [hostlist_service.WEB_UPDATE_FAILED]
 
 

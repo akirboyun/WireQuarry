@@ -1,10 +1,11 @@
+import {ClassificationMeter} from './ClassificationMeter'
 import {lazy, Suspense, useCallback, useEffect, useRef, useState} from 'react'
 import {useMutation, useQuery, useQueryClient} from '@tanstack/react-query'
 import {
   Activity, ChevronDown, CircleHelp, Compass, Database, Download, FileUp, Filter,
   ListTree, Menu, Moon, Search, Radio, RefreshCw, ShieldAlert, Sun, Tags, UploadCloud, X,
 } from 'lucide-react'
-import {api, captureTimeZone, csrfHeader, download, hostlistKey, json, path, root, requestLibraryUpdate, type Alert, type AlertAction, type AlertView, type ColumnFilters, type Device, type DeviceProfile, type HostlistStatus, type Mode, type Page, type Progress, type Reanalysis, type Rule, type SensitiveRecord, type Session, type Severity, type Summary, type WebMatchType} from './api'
+import {api, captureTimeZone, csrfHeader, download, hostlistKey, json, path, root, requestLibraryUpdate, type Alert, type AlertAction, type AlertView, type ColumnFilters, type Device, type DeviceProfile, type HostlistStatus, type WebClassificationStatus, type Mode, type Page, type Progress, type Reanalysis, type Rule, type SensitiveRecord, type Session, type Severity, type Summary, type WebMatchType} from './api'
 import {AccountControls, captureViewKey, type Account} from './Accounts'
 import {useLanguage} from './i18n'
 import LanguageSelector from './LanguageSelector'
@@ -39,6 +40,7 @@ const InvestigationsPage = lazy(() => import('./InvestigationsPage'))
 const SensitiveFindingsPage = lazy(() => import('./SensitiveFindingsPage'))
 const CaptureRulesPage = lazy(() => import('./CaptureRulesPage'))
 const AdministrationPage = lazy(() => import('./AdministrationPage'))
+const IoTReview = lazy(() => import('./IoTReview'))
 const IntroTour = lazy(() => import('./IntroTour'))
 
 type Tab = NavigationPage | 'domain-graph' | 'domain-detail' | 'investigations'
@@ -127,6 +129,7 @@ export default function App({account, accountChanged}: {account: Account; accoun
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('')
   const [columnFilters, setColumnFilters] = useState<ColumnFilters>({})
+  const [iotOpen, setIoTOpen] = useState(false)
   const [hidden, setHidden] = useState(false)
   const [protocol, setProtocol] = useState<FilterValue>()
   const [severity, setSeverity] = useState<FilterValue<Severity>>()
@@ -256,9 +259,16 @@ export default function App({account, accountChanged}: {account: Account; accoun
   const reanalysisJob = reanalysis.data
   const hostlists = useQuery({queryKey: hostlistKey, enabled: admin,
     queryFn: ({signal}) => api<HostlistStatus>('/libraries/hostlists', {signal}),
-    refetchInterval: query => query.state.data?.phase === 'idle' ? 15_000 : 900,
+    refetchInterval: query => query.state.data?.phase === 'idle' ? 3000 : 800,
   })
-  const library = hostlists.data
+  const library = admin ? hostlists.data : undefined
+  const sessionClassification = useQuery({
+    queryKey: ['session', sid, 'web-classification'], enabled: !admin && isReady,
+    queryFn: ({signal}) => api<WebClassificationStatus>(path(sid, 'web-classification'), {signal}),
+    refetchInterval: query => query.state.data?.classification ? 800 : 3000,
+  })
+  const activeProgress = admin ? (library?.phase === 'classifying' && library.classification) : sessionClassification.data?.classification
+  const revision = admin ? library?.web_revision : sessionClassification.data?.revision
   const updateLibrary = useMutation({
     mutationFn: () => requestLibraryUpdate(sid),
     onSettled: () => qc.invalidateQueries({queryKey: hostlistKey}),
@@ -291,9 +301,9 @@ export default function App({account, accountChanged}: {account: Account; accoun
     if (library?.finished && library.added_alerts) void refreshAlerts()
   }, [library?.finished, library?.added_alerts, refreshAlerts])
   useEffect(() => {
-    if (library?.web_revision) void qc.invalidateQueries({predicate: ({queryKey}) => queryKey[0] === 'session' &&
+    if (revision != null) void qc.invalidateQueries({predicate: ({queryKey}) => queryKey[0] === 'session' && (admin || queryKey[1] === sid) &&
       (['http-detail', 'summary', 'domain-devices'].includes(String(queryKey[2])) || (queryKey[2] === 'grid' && queryKey[3] === 'http'))})
-  }, [library?.web_revision, qc])
+  }, [revision, admin, sid, qc])
 
   useEffect(() => {
     document.documentElement.dataset.theme = light ? 'light' : 'dark'
@@ -760,9 +770,9 @@ export default function App({account, accountChanged}: {account: Account; accoun
             <Download size={15}/><span>{t('Dışa aktar')}</span></Button>}
         </div>
       </div>}
-      {!administration && (updatingLibrary || checkedAt || !!library?.errors.length || updateLibrary.isError) &&
+      {!administration && (activeProgress || updatingLibrary || checkedAt || !!library?.errors.length || updateLibrary.isError) &&
         <div className="library-update-status" role="status">
-          {updatingLibrary ? t(libraryActivity) :
+          {activeProgress ? <ClassificationMeter progress={activeProgress}/> : updatingLibrary ? t(libraryActivity) :
             (updateLibrary.isError ? t(updateLibrary.error.message) : library?.errors.map(error => t(error)).join(' ')) ||
             (library && checkedAt && t('{security} güvenlik listesi ve {web} reklam/takip listesi yerelde hazır. Son kontrol {time}.', {
               security: number(library.sources.length), web: number(library.web_sources?.length ?? 0),
@@ -842,7 +852,10 @@ export default function App({account, accountChanged}: {account: Account; accoun
                     </Button>
                     {admin && <Button onClick={() => showCatalog('alerts')}><ShieldAlert size={16}/>{t('Alarm kuralları')}</Button>}
                   </div>}
-                  {admin && tab === 'devices' && <Button data-tour="device-types-open" onClick={() => showCatalog('devices')}><Tags size={16}/>{t('Cihaz türleri')}</Button>}
+                  {tab === 'devices' && <div className="chips">
+                    <Button data-tour="iot-open" onClick={()=>setIoTOpen(true)}><Radio size={16}/>{t('IoT incelemesi')}</Button>
+                    {iotOpen && <Suspense fallback={<Loading/>}><IoTReview key={sid} sid={sid} hidden={hidden} close={()=>setIoTOpen(false)}/></Suspense>}
+                    {admin && <Button data-tour="device-types-open" onClick={() => showCatalog('devices')}><Tags size={16}/>{t('Cihaz türleri')}</Button>}</div>}
                 </div>
                 {tab === 'alerts' && reanalysisJob && <div className="reanalysis-status"
                   role={reanalysisJob.status === 'failed' ? 'alert' : 'status'}>

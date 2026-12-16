@@ -2,7 +2,7 @@ import type {NavigationPage} from './WorkspaceNavigation'
 
 export type AdminGuidePage = 'administration' | 'admin-profile' | 'admin-security' | 'admin-audit' | 'admin-smtp' | 'admin-libraries'
 export type WorkbenchGuidePage = 'analytics' | 'analytics-tls' | 'analytics-parsers' | 'analytics-flows' | 'analytics-columnar'
-export type GuidePage = NavigationPage | AdminGuidePage | 'domain-detail' | 'domain-graph' | 'investigations' |
+export type GuidePage = 'iot' | NavigationPage | AdminGuidePage | 'domain-detail' | 'domain-graph' | 'investigations' |
   'alert-detail' | 'alarm-rules' | 'capture-rules' | 'device-types' | WorkbenchGuidePage |
   'cases' | 'device-graph' | 'packet-detail' | 'device-detail' | 'flow-detail' | 'http-detail' |
   'import' | 'export' | 'hex' | 'masked-hex' | 'scan-plan' | 'rescan-confirmation' | 'capture-rule-editor' |
@@ -70,6 +70,11 @@ export const pageTours: Record<GuidePage, {title: Copy; steps: GuideStep[]}> = {
       ['Yakalamayı açın veya oturum seçicisindeki görünürlüğünü değiştirin.',
         'Open a capture or change its visibility in the session picker.']),
   ]},
+  iot: guide(['IoT incelemesi','IoT review'],
+    step('[data-tour="iot-views"]',['Kanıtlar','Evidence'],['Cihaz adına tıklayarak o MAC adresinin zaman çizelgesini açın.','Select a device name to open the timeline for its MAC.']),
+    step('[data-tour="iot-filter"]',['Trafik türü','Delivery'],['Ethernet hedef adresine göre filtreleyin.','Filter by the Ethernet destination.']),
+    step('[data-tour="iot-scope"]',['Yakalama kapsamı','Coverage'],['Tek kaynak görüldüğünde yakalama noktasını kontrol edin.','Check capture placement if only one source is visible.']),
+    step('[data-tour="iot-grid"]',['Paket kanıtı','Packet evidence'],['Paket numarası ayrıntıları ve HEX görünümünü açar.','Select a packet number for details and hex.'])),
   devices: {title: ['Cihazlar turu', 'Devices tour'], steps: [
     step(filters, ['Cihaz tablosunu daralt', 'Narrow the device list'],
       ['Seçili protokolde gözlenen cihazları listeleyin.',
@@ -83,6 +88,7 @@ export const pageTours: Record<GuidePage, {title: Copy; steps: GuideStep[]}> = {
     step('.bulk-table-toolbar', ['Cihaz türlerini toplu değiştir', 'Change device types in bulk'],
       ['Filtreye uyan tüm cihazları seçebilirsiniz. Türünü değiştirmeyeceğiniz cihazların işaretini kaldırın.',
         'Select all matching devices, then uncheck any devices to exclude before assigning a type.']),
+    step('[data-tour="iot-open"]',['IoT incelemesi','IoT review'],['Trafik türlerini, keşif ve güncelleme belirtilerini inceleyin.','Inspect delivery, discovery and update indicators.']),
     step('[data-tour="device-types-open"]', ['Cihaz türlerini yönet', 'Manage device types'],
       ['Özel cihaz türleri ekleyin ve Türkçe veya İngilizce adlarını düzenleyin.',
         'Add custom device types and edit their Turkish or English names.'], true),
@@ -281,11 +287,11 @@ export const pageTours: Record<GuidePage, {title: Copy; steps: GuideStep[]}> = {
       ['Karttaki Güncelle düğmesi yalnızca o kütüphaneyi sıraya alır. Bu sırada diğer kartlardan da güncelleme başlatabilirsiniz.',
         'Update on a card queues only that library. You can also request updates from other cards.']),
     step('[data-tour="library-update-status"]', ['Güncelleme durumu', 'Update status'],
-      ['Her kartta sıra, indirme durumu ve sonuç gösterilir. Hata oluşursa önceki yerel liste kullanılmaya devam eder.',
-        'Each card shows whether its update is queued, downloading, complete, or failed. If it fails, the previous local list stays in use.']),
+      ['Kartlar indirme ve eşleştirme durumunu gösterir. Üstteki çubuktan işlenen yakalama ve HTTP/HTTPS kaydı sayılarını izleyebilirsiniz.',
+        'Each card shows download and matching status. The progress bar above tracks processed captures and HTTP/HTTPS records.']),
     step('[data-tour="library-source-urls"]', ['Kaynak URL', 'Source URL'],
-      ['Her kartta liste ve katalogların indirme adresleri görünür. Bağlantı yeni sekmede açılır.',
-        'Each card lists the download URLs for its lists and catalogues. Links open in a new tab.']),
+      ['İndirme adreslerini görmek için Kaynak URL bölümünü açın. Yanındaki sayı kaynak sayısını gösterir.',
+        'Expand Source URL to view the download links. The number shows how many sources the library uses.']),
   ]},
   investigations: {title: ['Yakalama incelemeleri turu', 'Capture investigations tour'], steps: [
     step('.investigations > .chips > button:first-child', ['Yakalamaları karşılaştır', 'Compare captures'],

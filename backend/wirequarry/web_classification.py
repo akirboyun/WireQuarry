@@ -1,6 +1,6 @@
 from collections import Counter, defaultdict
 
-from sqlalchemy import JSON, Column, Integer, MetaData, Table, literal, select
+from sqlalchemy import func, JSON, Column, Integer, MetaData, Table, literal, select
 from .database import insert, serial_write
 
 from .models import flows, http_transactions, sessions, web_classification_scans, web_classifications
@@ -23,7 +23,18 @@ def pending_sessions(engine, generation, preferred):
         ).order_by((s.id == (preferred or 0)).desc(), s.id.desc())).all()
 
 
-def scan_rows(conn, sid, web, categories):
+def record_counts(engine, ids):
+    t, f = http_transactions.c, flows.c
+    counts = {}
+    with engine.connect() as conn:
+        for offset in range(0, len(ids), 500):
+            counts.update(conn.execute(select(t.session_id, func.count()).select_from(http_transactions)
+                .join(flows, f.id == t.flow_id).where(t.session_id.in_(ids[offset:offset + 500]),
+                    f.app_protocol.in_(("HTTP", "HTTPS"))).group_by(t.session_id)).all())
+    return counts
+
+
+def scan_rows(conn, sid, web, categories, progress=None):
     t, f = http_transactions.c, flows.c
     query = select(t.id, f.app_protocol, t.method, t.host, t.url).join(flows, f.id == t.flow_id).where(
         t.session_id == sid, f.app_protocol.in_(("HTTP", "HTTPS")),
@@ -45,17 +56,19 @@ def scan_rows(conn, sid, web, categories):
         conn.commit()
         scanned += len(batch)
         after = batch[-1].id
+        if progress:
+            progress(scanned)
     return dict(scanned=scanned, domain_hits=domain_hits, request_hits=request_hits, category_counts=totals)
 
 
-def scan_session(engine, sid, generation, web, categories):
+def scan_session(engine, sid, generation, web, categories, progress=None):
     ready = select(sessions.c.id).where(sessions.c.id == sid, sessions.c.status == "ready")
     with engine.connect() as conn:
         if not conn.scalar(ready):
             return False
         staged.create(conn)
         try:
-            counts = scan_rows(conn, sid, web, categories)
+            counts = scan_rows(conn, sid, web, categories, progress)
             conn.commit()
             with conn.begin():
                 serial_write(conn)

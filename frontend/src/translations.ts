@@ -1,4 +1,5 @@
 export const english: Record<string, string> = {
+  'IoT incelemesi': 'IoT review',
   "DHCP ayrıntıları": "DHCP details",
   "İstemci MAC": "Client MAC",
   "DHCP mesaj türü": "DHCP message type",
@@ -540,6 +541,11 @@ export const english: Record<string, string> = {
   'Güncelleme isteği gönderiliyor…': 'Requesting update…',
   'Güncelleme sırada': 'Update queued',
   'Liste indiriliyor…': 'Downloading list…',
+  'HTTP/HTTPS sınıflandırması': 'HTTP/HTTPS classification',
+  '{done} / {total} yakalama': '{done} / {total} captures',
+  '{done} / {total} HTTP/HTTPS kaydı': '{done} / {total} HTTP/HTTPS records',
+  '{count} yakalama işlenemedi': 'Failed captures: {count}',
+  'Liste indirildi. Eşleştirme bekleniyor…': 'List downloaded. Waiting for matching…',
   'Liste güncellendi': 'List updated',
   'Liste güncellenemedi': 'Could not update the list',
   'İndirme ilerlemesi · {library}': 'Download progress · {library}',

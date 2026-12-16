@@ -16,9 +16,14 @@ export interface HostlistSource {name: string; version: string; url: string}
 export const hostlistKey = ['hostlist-library'] as const
 export type LibraryName = 'dns' | 'web' | 'categories' | 'ut1' | 'v2fly' | 'curlie'
 export type LibraryUpdate =
-  | {state: 'idle' | 'queued' | 'updating' | 'success'}
+  | {state: 'idle' | 'queued' | 'updating' | 'processing' | 'success'}
   | {state: 'error'; error: string}
+export interface ClassificationProgress {
+  completed_captures: number; total_captures: number; processed_records: number; total_records: number; failed_captures: number;
+}
+export interface WebClassificationStatus {revision: string; classification: ClassificationProgress | null}
 export interface HostlistStatus {
+  classification?: ClassificationProgress | null;
   phase: 'idle' | 'updating' | 'scanning' | 'classifying' | 'counting'; queued: boolean; finished: number; added_alerts: number;
   checked_at: string | null; errors: string[]; sources: (HostlistSource & {key: string; rules: number; unsupported: number})[];
   network_enabled: boolean; network_locked: boolean; automatic_enabled: boolean;

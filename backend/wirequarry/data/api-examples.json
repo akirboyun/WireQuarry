@@ -715,6 +715,9 @@
       "error": null
     }
   },
+  "GET /sessions/{sid}/web-classification": {
+    "response": {"revision": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "classification": null}
+  },
   "GET /sessions/{sid}/summary": {
     "response": {
       "total_packets": 1000,
@@ -1339,6 +1342,7 @@
   "GET /libraries/hostlists": {
     "response": {
       "phase": "idle",
+      "classification": null,
       "queued": false,
       "sources": [],
       "downloads_enabled": {
@@ -1813,6 +1817,9 @@
         }
       ]
     }
+  },
+  "GET /sessions/{sid}/iot": {
+    "response": {"items": [], "total": 0, "counts": {"unicast": 0, "broadcast": 0, "multicast": 0, "unknown": 0}, "unicast_sources": 0, "common_macs": [], "truncated": 0, "unreadable": 0}
   },
   "GET /sessions/{sid}/network-review": {
     "response": {

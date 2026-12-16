@@ -23,20 +23,41 @@ test('an administrator can manage library downloads independently', async ({page
   const panel = page.getByRole('region', {name: 'Kütüphaneler', exact: true})
   const dns = panel.getByRole('switch', {name: /DNS güvenlik listeleri/})
   const web = panel.getByRole('switch', {name: /HTTP\/HTTPS reklam ve takip listeleri/})
-  const categories = panel.getByRole('switch', {name: /Alan adı kategorileri/})
+  const categories = panel.getByRole('switch', {name: /AdGuard Services/})
   const update = panel.getByRole('button', {name: 'Kütüphaneleri güncelle'})
   const dnsUpdate = panel.getByRole('button', {name: 'Güncelle · DNS güvenlik listeleri', exact: true})
   const webUpdate = panel.getByRole('button', {name: 'Güncelle · HTTP/HTTPS reklam ve takip listeleri', exact: true})
-  const categoriesUpdate = panel.getByRole('button', {name: 'Güncelle · Alan adı kategorileri', exact: true})
+  const categoriesUpdate = panel.getByRole('button', {name: 'Güncelle · AdGuard Services', exact: true})
   await expect(panel.getByRole('heading', {name: 'HTTP/HTTPS reklam ve takip listeleri'})).toBeVisible()
-  await expect(panel.getByText('Kaynak URL', {exact: true})).toHaveCount(3)
+  await expect(panel.getByText('Kaynak URL', {exact: true})).toHaveCount(6)
+  for (const card of await panel.locator('.library-catalog').all()) {
+    const summary = card.locator('summary')
+    const list = card.locator('.library-source-urls')
+    await expect(list).toBeHidden()
+    await summary.click()
+    await expect(list).toBeVisible()
+    await expect(card.locator('.library-count')).toHaveText(String(await list.getByRole('link').count()))
+  }
   await expect(panel.locator('[data-tour="library-dns"]').getByRole('link')).toHaveAttribute(
     'href', 'https://adguardteam.github.io/HostlistsRegistry/assets/filters.json')
   const webSources = panel.locator('[data-tour="library-web"]').getByRole('link')
   await expect(webSources).toHaveCount(2)
   await expect(webSources.first()).toHaveAttribute('href', 'https://filters.adtidy.org/extension/ublock/filters/2.txt')
   await expect(webSources.last()).toHaveAttribute('target', '_blank')
-  await expect(panel.locator('[data-tour="library-categories"]').getByRole('link')).toHaveCount(5)
+  await expect(panel.locator('[data-tour="library-categories"]').getByRole('link')).toHaveCount(1)
+  for (const [name, count] of [['ut1', 10], ['v2fly', 2], ['curlie', 1]] as const) {
+    const card = panel.locator(`[data-tour="library-${name}"]`)
+    await expect(card.getByRole('link')).toHaveCount(count)
+    const toggle = card.getByRole('switch')
+    const button = card.getByRole('button')
+    if (!await toggle.isChecked()) await toggle.click()
+    await expect(button).toBeEnabled()
+    await toggle.click()
+    await expect(toggle).not.toBeChecked()
+    await expect(button).toBeDisabled()
+  }
+  for (const summary of await panel.locator('summary').all()) await summary.press('Enter')
+  await expect(panel.locator('details[open]')).toHaveCount(0)
   for (const toggle of [dns, web, categories]) {
     await expect(toggle).toBeEnabled()
     if (!(await toggle.isChecked())) {
@@ -81,7 +102,7 @@ test('an administrator can manage library downloads independently', async ({page
   await page.getByRole('button', {name: 'Sayfa turu', exact: true}).click()
   const guide = page.getByRole('region', {name: 'Kütüphaneler turu'})
   await expect(guide.getByRole('heading', {name: 'İndirme erişimi'})).toBeVisible()
-  for (let index = 0; index < 4; index += 1) await guide.getByRole('button', {name: 'Sonraki adım'}).click()
+  for (let index = 0; index < 7; index += 1) await guide.getByRole('button', {name: 'Sonraki adım'}).click()
   await expect(guide.getByRole('heading', {name: 'Tek kütüphaneyi güncelle'})).toBeVisible()
   await expect(page.locator('.tour-spotlight')).toBeVisible()
   await guide.getByRole('button', {name: 'Sonraki adım'}).click()
@@ -94,7 +115,7 @@ test('an administrator can manage library downloads independently', async ({page
   await page.getByRole('combobox', {name: 'Dil / Language'}).selectOption('en')
   await page.getByRole('button', {name: 'Page tour', exact: true}).click()
   const englishGuide = page.getByRole('region', {name: 'Libraries tour'})
-  for (let index = 0; index < 5; index += 1) await englishGuide.getByRole('button', {name: 'Next step'}).click()
+  for (let index = 0; index < 8; index += 1) await englishGuide.getByRole('button', {name: 'Next step'}).click()
   await expect(englishGuide.getByRole('heading', {name: 'Update status'})).toBeVisible()
   await englishGuide.getByRole('button', {name: 'Next step'}).click()
   await expect(englishGuide.getByRole('heading', {name: 'Source URL'})).toBeVisible()
@@ -109,8 +130,8 @@ test('cards publish isolated download progress and results', async ({page}) => {
       if (!response.ok()) return route.fulfill({response})
       const status: HostlistStatus = await response.json()
       trial = {...status, phase: 'idle', queued: false, errors: [], network_enabled: true,
-        downloads_enabled: {dns: true, web: true, categories: true},
-        library_updates: {dns: {state: 'idle'}, web: {state: 'idle'}, categories: {state: 'idle'}}}
+        downloads_enabled: {...status.downloads_enabled, dns: true, web: true, categories: true},
+        library_updates: {...status.library_updates, dns: {state: 'idle'}, web: {state: 'idle'}, categories: {state: 'idle'}}}
     }
     await route.fulfill({json: trial})
   })
@@ -139,7 +160,18 @@ test('cards publish isolated download progress and results', async ({page}) => {
   await expect(update('categories')).toBeEnabled()
   expect(requested).toEqual(['web', 'dns'])
 
+  trial!.phase = 'classifying'
+  trial!.library_updates.web = {state: 'processing'}
+  trial!.classification = {completed_captures: 1, total_captures: 2, processed_records: 6, total_records: 8, failed_captures: 0}
+  const meter = page.getByRole('progressbar', {name: 'HTTP/HTTPS sınıflandırması'})
+  await expect(meter).toHaveAttribute('value', '75')
+  await expect(card('web').getByRole('status')).toHaveText('HTTP/HTTPS kayıtları eşleştiriliyor…')
+  await expect(update('web')).toBeDisabled()
+  trial!.classification!.processed_records = 8
+  await expect(meter).toHaveAttribute('value', '99')
+  trial!.classification!.completed_captures = 2
   trial!.library_updates.web = {state: 'success'}
+  await expect(meter).toHaveAttribute('value', '100')
   trial!.library_updates.dns = {state: 'updating'}
   await expect(card('web').getByRole('status')).toHaveText('Liste güncellendi')
   await expect(update('web')).toBeEnabled()

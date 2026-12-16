@@ -82,6 +82,16 @@ Paket numarasını seçtiğinizde ayrıntı sağda açılır. Bir kanıt pencere
 
 **Akışlar** sayfasındaki **Risk düzeyi** filtresinden birden fazla düzey seçebilirsiniz. **Akışlar** ve **Paket listesi** tablolarında **Hassas veri** filtresi **Bulgu var** ve **Bulgu yok** seçeneklerini sunar. Bulgulu satırlar vurgulanır. Filtre ve akış ayrıntısı yanlış pozitifleri dışarıda bırakır. Bu kayıtları **Hassas veri bulguları** sayfasında inceleyebilirsiniz. Filtreyi kullanmadan önce yakalamayı tarayın. Paket listesindeki **Bulgu var** rozeti, ilgili paketin bulgularını açar.
 
+### IoT incelemesi
+
+**Cihazlar → IoT incelemesi** seçili yakalamanın görünür paketlerini okur. Mevcut PCAP’i tekrar yüklemeniz gerekmez. Cihaz adına veya MAC adresine tıklayın. Aynı MAC filtresiyle paketleri, akışları, OTA zaman çizelgesini ve bulguları inceleyebilirsiniz. Filtreyi temizlemek için MAC etiketine tıklayın.
+
+- **Kapsam** bölümünde unicast gönderen farklı MAC adreslerinin sayısını ve kesik paketleri kontrol edin. Anahtarlamalı bir ağda tek noktadan alınan kayıtta diğer istemcilerin internet bağlantıları görünmeyebilir. Birden fazla kaynak görülmesi de tam kapsama garantisi vermez.
+- **Trafik türü** Ethernet hedefinden belirlenir. ARP hedef donanım alanı boş olsa bile Ethernet yayını sayılır. Ethernet başlığı olmayan paketler bilinmiyor grubundadır. Akışlarda sayaçlar ve bayt toplamı filtreye uyan paketleri kapsar.
+- **Cihazlar** DHCP, mDNS, üretici ve yerel duyuru kanıtlarını birlikte gösterir. Manuel ad ve tür önceliklidir. Tuya 55AA ve 6699, TP-Link UDP 20002 yanıtları, Xiaomi miIO ve SSDP için tanınan biçimler incelenir. Protokol etiketi ürün modelini veya yazılım sürümünü doğrulamaz.
+- **OTA zaman çizelgesi** DHCP mesajlarını, keşif duyurularını, biçim değişikliklerini ve olası HTTP güncelleme isteklerini gösterir. Aynı tip duyurular arasında en az 30 saniye varsa süre ve önceki paket gösterilir. Bu aralık cihazın kapalı kaldığı süreyi ölçmez. Paket numarasıyla HEX görünümüne, eşleşen HTTP yanıtında **Dosyalar** ile içerik ve SHA-256 bilgisine ulaşın. HTTPS yükü çözümlenmez. Dosyanın indirilmesi kurulum sonucunu kanıtlamaz.
+- **Bulgu doğrulama** mevcut bulguları alan adı, değer biçimi ve protokole göre değerlendirir. Kimlik, özet ve olası şifreli alanları ayrıca inceleyin. Bu görünüm maskeyi açmaz ve inceleme durumunu değiştirmez.
+
 ### İlişki ağında zamanı oynatma
 
 **Zaman aralığı** ile başlangıç ve bitişi seçin. Grafiğin üstündeki saatler bu aralığı tarayıcınızın yerel saatinde, milisaniye hassasiyetinde gösterir. Çubuk, seçimin yakalama içindeki yerini gösterir.
@@ -184,7 +194,9 @@ Ana sayfadaki **Web trafik kategorileri** kartı etiketlenen kayıtları sayar. 
 
 Kuruluma özel kaynaklar için veri dizinindeki isteğe bağlı `reviewed-domains.json` dosyasına her kayıt için `["example.org", "education", "Kaynak adı", "https://example.org/"]` biçiminde bir dizi ekleyin. Dosyanın tamamı bir JSON dizisidir. Sunucu başladığında yüklenir. Kaynak bilgileri kullanıcılara gösterildiğinden yalnızca herkese açık referanslar kullanın.
 
-UT1, Curlie ve V2Fly indirmeleri varsayılan olarak kapalıdır. Her birini ayrı açabilirsiniz. Eski UT1 önbelleği yeni indirme tamamlanana kadar kullanılabilir. Yeni listeler hazır olduğunda mevcut yakalamalar yeniden eşleştirilir.
+UT1, Curlie ve V2Fly indirmeleri varsayılan olarak kapalıdır. Her birini ayrı açabilirsiniz. Eski UT1 önbelleği yeni indirme tamamlanana kadar kullanılabilir. Liste içeriği değiştiğinde WireQuarry mevcut yakalamaları otomatik olarak yeniden sınıflandırır. PCAP dosyasını tekrar yüklemeniz gerekmez.
+
+Yönetici, ilerleme çubuğunda tamamlanan yakalamaları ve işlenen HTTP/HTTPS kayıtlarını toplamlarıyla birlikte görür. Standart kullanıcı yalnızca seçili yakalamanın ilerlemesini görür. Kayıt sayısı eşleşme bulunmayan istekleri de kapsar. Son sonuçlar kaydedilene kadar çubuk %100’e ulaşmaz. Bir yakalama işlenemezse önceki etiketleri korunur ve kartta hata gösterilir. Açık HTTP/HTTPS tablosu, ilgili yakalamanın sonuçları kaydedilince kendiliğinden yenilenir.
 
 **Yönetim paneli → Kütüphaneler** ekranında **Kaynak URL** bağlantılarını ve son kontrol zamanlarını görebilirsiniz. DNS güvenliği, HTTP/HTTPS reklam ve takip kuralları ve alan adı kategorilerinin **Dış kaynaktan indir** ayarını ayrı ayrı yönetebilirsiniz. Karttaki **Güncelle** yalnızca o kütüphaneyi sıraya alır. Sıra, indirme ilerlemesi ve sonuç kartta görünür. Diğer kartlardan da güncelleme başlatabilirsiniz. Üstteki **Kütüphaneleri güncelle** indirmesi açık olan tüm listeleri yeniler. Kapattığınız listelerin önceki kopyaları yerel eşleştirmede kullanılmaya devam eder. İndirme sürerken kapatırsanız ayar, ilgili indirme tamamlandığında kaydedildi olarak döner.
 
@@ -398,6 +410,16 @@ Select a packet number to inspect it in the side panel. From an evidence dialog,
 
 After scanning a capture, use **Has findings** or **No findings** in **Packet list** and **Flows**. These filters and the flow findings dialog exclude false positives. You can still review them in **Sensitive data findings**.
 
+### IoT review
+
+Open **Devices → IoT review** to inspect visible packets from an existing capture without importing it again. Select a name or MAC address to focus the timeline on one device. The MAC filter carries over to packets, flows and findings. Select the MAC chip to clear it.
+
+- **Coverage** shows distinct unicast source MACs and truncated frames. A capture on a switched network may miss other clients’ internet connections. Multiple sources do not guarantee complete visibility.
+- **Delivery** uses the Ethernet destination, even when the ARP target hardware address is empty. Frames without an Ethernet header are classified as unknown. Flow counts and byte totals cover matching packets.
+- **Devices** combines DHCP, mDNS, vendor and local announcement evidence. Manual names and types take precedence. Recognized formats include Tuya 55AA and 6699, TP-Link UDP 20002 responses, Xiaomi miIO and SSDP. A protocol label does not establish model or firmware version.
+- **OTA timeline** shows DHCP messages, discovery, format changes and potential HTTP update requests. Gaps of at least 30 seconds between matching announcements link to the previous packet. The interval does not measure downtime. Select a packet number for hex or **Files** on a matched HTTP response to inspect the file and SHA-256 digest. HTTPS payloads remain encrypted. A download alone does not prove installation.
+- **Finding validation** checks existing findings against field names, value format and protocol. Review identifiers, digests and potentially encrypted fields separately. Opening this view leaves masking and review states intact.
+
 ### Relationship graph playback
 
 Use **Time range** to set the start and end. The clocks above the graph show both timestamps in your browser’s local time, down to milliseconds. The bar shows where this interval falls within the capture.
@@ -500,7 +522,9 @@ The **Web traffic categories** card on the home page counts labeled records. A r
 
 For installation-specific evidence, place an optional `reviewed-domains.json` in the data directory. Use a JSON array of records such as `["example.org", "education", "Source name", "https://example.org/"]`. The server reads it at startup. Use public references only, as users can see the sources.
 
-UT1, Curlie and V2Fly downloads are off by default and can be enabled separately. Existing UT1 cache entries remain available until a successful refresh. WireQuarry reclassifies existing captures when the lists change.
+UT1, Curlie and V2Fly downloads are off by default and can be enabled separately. Existing UT1 cache entries remain available until a successful refresh. WireQuarry automatically reclassifies existing captures when the lists change. You don't need to upload the PCAP again.
+
+The progress bar shows administrators how many captures have finished and how many HTTP/HTTPS records have been processed, including records with no matches. Standard users see progress only for the selected capture. The bar reaches 100% once all results have been saved. If a capture fails, its previous labels remain available and the library card shows an error. An open HTTP/HTTPS table refreshes automatically once results for that capture are saved.
 
 Under **Admin panel → Libraries**, see each **Source URL** and the last check time. Control **Download from external sources** separately for DNS security, HTTP/HTTPS ads and trackers, and domain categories. **Update** on a card queues only that library. The card shows queue status, download progress, and the result. You can request updates from other cards in the meantime. **Update libraries** at the top refreshes all enabled lists. Local matching continues with cached copies. If you disable a library during a download, the settings request finishes after that download completes.
 

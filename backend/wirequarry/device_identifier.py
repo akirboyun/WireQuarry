@@ -4,6 +4,7 @@ from functools import lru_cache
 import dpkt
 
 from .analyzer import BaseAnalyzer
+from .iot_protocols import discovery, device_signal, infer
 
 TYPES = {"router": 5, "phone": 4, "iot": 3, "server": 2, "pc": 1, "unknown": 0}
 
@@ -46,20 +47,18 @@ class DeviceIdentifier(BaseAnalyzer):
         for address, ip in ((pkt.src_mac, pkt.src_ip), (pkt.dst_mac, pkt.dst_ip)):
             if unicast(address):
                 observations[address] = {"ip": local_ip(ip), "names": set(), "device_type": "unknown"}
-        if pkt.src_mac in observations:
-            source = observations[pkt.src_mac]
-            if source["ip"]:
-                source["device_type"] = "pc"
-            elif pkt.src_ip and pkt.src_mac != pkt.dst_mac:
-                source["device_type"] = "router"
-        if pkt.dst_mac in observations and (pkt.dst_port in (80, 443, 22) or pkt.app_protocol == "HTTP"):
-            observations[pkt.dst_mac]["device_type"] = "server" if pkt.dst_port in (80, 443, 22) else "unknown"
+        if pkt.src_mac in observations and device_signal(pkt, discovery(pkt)):
+            observations[pkt.src_mac]["device_type"] = "iot"
+        if (pkt.src_mac in observations and local_ip(pkt.src_ip) and pkt.protocol == "TCP"
+                and pkt.payload.startswith((b"HTTP/1.0 ", b"HTTP/1.1 ", b"SSH-2.0-"))
+                and pkt.src_port in (22, 80, 8080)):
+            observations[pkt.src_mac]["device_type"] = "server"
         try:
             if pkt.app_protocol == "DHCP":
                 dhcp = dpkt.dhcp.DHCP(pkt.payload)
                 client = dhcp.chaddr[:6].hex(":")
                 if unicast(client):
-                    info = observations.setdefault(client, {"ip": None, "names": set(), "device_type": "pc"})
+                    info = observations.setdefault(client, {"ip": None, "names": set(), "device_type": "unknown"})
                     if dhcp.yiaddr:
                         info["ip"] = local_ip(str(ipaddress.IPv4Address(dhcp.yiaddr)))
                     info["names"].update(clean_name(value) for code, value in dhcp.opts if code == 12)
@@ -79,13 +78,10 @@ class DeviceIdentifier(BaseAnalyzer):
                         observations[pkt.src_mac]["names"].add(clean_name(name[:15]))
         except (dpkt.UnpackError, ValueError, AttributeError, IndexError):
             pass
-        for info in observations.values():
+        for address, info in observations.items():
             info["names"].discard("")
-            names = " ".join(info["names"]).casefold()
-            if any(label in names for label in ("iphone", "android", "pixel", "ipad", "galaxy")):
-                info["device_type"] = "phone"
-            elif any(label in names for label in ("camera", "sensor", "esp32", "printer", "thermostat")):
-                info["device_type"] = "iot"
-            elif any(label in names for label in ("router", "gateway", "access-point")):
-                info["device_type"] = "router"
+            if info["names"]:
+                detected = infer(info["names"], vendor_for(address), False)
+                if detected != "unknown":
+                    info["device_type"] = detected
         return observations

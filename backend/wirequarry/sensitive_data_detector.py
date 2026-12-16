@@ -484,10 +484,18 @@ def _matching_values(data: bytes, scopes: tuple[str, ...], profile: RuleProfile,
 def _scan_text(data: bytes, key: bytes, scopes: tuple[str, ...], origin: int, profile: RuleProfile, stride: int = 1,
                *, strict=False):
     """Format bounded report hits from validated matches."""
+    from .finding_context import assessment
     margin = 100 // stride
     for index, (rule, start, end, value) in enumerate(_matching_values(data, scopes, profile, strict=strict), 1):
         context = data[max(0, start - margin):min(len(data), end + margin)]
         severity, notes, confidence = _severity(rule, value, context)
+        context_label = assessment(data, start, end - start, scopes[0])
+        if context_label in ("identifier", "opaque"):
+            # Keep masks, review keys and rule priorities intact for ambiguous values.
+            confidence = min(confidence, .5)
+            notes = (*notes, "context_" + context_label)
+        elif context_label == "field":
+            notes = (*notes, "plaintext_field")
         mask = _masked(rule, value)
         yield Hit(
             rule, origin + start * stride, (end - start) * stride, severity, confidence, mask,

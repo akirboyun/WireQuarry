@@ -1,5 +1,6 @@
+import {ClassificationMeter} from './ClassificationMeter'
 import {useMutation, useQueryClient} from '@tanstack/react-query'
-import {RefreshCw} from 'lucide-react'
+import {ChevronDown, Link2, RefreshCw} from 'lucide-react'
 import {api, hostlistKey, json, requestLibraryUpdate, type HostlistStatus, type LibraryName} from './api'
 import {useLanguage} from './i18n'
 import {Button, Loading, Placeholder} from './ui'
@@ -51,7 +52,8 @@ export default function LibrarySettings({library, error, retry, refreshing, refr
             'Otomatik ve manuel indirme kapalı. Kaydedilmiş listeler analizde kullanılmaya devam eder.')}
         </p>
         {save.isPending && <small role="status" className="muted">{t('Kütüphane ayarı kaydediliyor…')}</small>}
-        {['scanning', 'classifying', 'counting'].includes(library.phase) &&
+        {library.classification && <ClassificationMeter progress={library.classification}/>}
+        {(!library.classification || library.phase !== 'classifying') && ['scanning', 'classifying', 'counting'].includes(library.phase) &&
           <small role="status" className="muted">{t('Kütüphane işlemi sürüyor…')}</small>}
       </> : error ? <Placeholder error title={t('Veri alınamadı')} message={t(error.message)}>
         <Button onClick={retry}>{t('Tekrar dene')}</Button>
@@ -85,11 +87,14 @@ function LibraryCard({catalog, library, sessionId, saving, save}: {
   const status = library?.library_updates?.[catalog.id]
   const sending = update.isPending && status?.state !== 'queued' && status?.state !== 'updating'
   const state = sending ? 'sending' : status?.state ?? 'idle'
-  const updating = state === 'sending' || state === 'queued' || state === 'updating'
+  const updating = state === 'sending' || state === 'queued' || state === 'updating' || state === 'processing'
   const requestError = updating ? null : update.error?.message
   const message = requestError ?? (status?.state === 'error' && !sending ? status.error : {
     idle: '', sending: 'Güncelleme isteği gönderiliyor…', queued: 'Güncelleme sırada',
-    updating: 'Liste indiriliyor…', success: 'Liste güncellendi', error: 'Liste güncellenemedi',
+    updating: 'Liste indiriliyor…',
+    processing: catalog.id === 'dns' && library?.phase === 'scanning' ? 'DNS sorguları taranıyor…' :
+      catalog.id !== 'dns' && library?.phase === 'classifying' ? 'HTTP/HTTPS kayıtları eşleştiriliyor…' : 'Liste indirildi. Eşleştirme bekleniyor…',
+    success: 'Liste güncellendi', error: 'Liste güncellenemedi',
   }[state])
   const checkedAt = library?.[catalog.timestamp]
   const format = new Intl.DateTimeFormat(locale, {dateStyle: 'medium', timeStyle: 'short'})
@@ -116,19 +121,24 @@ function LibraryCard({catalog, library, sessionId, saving, save}: {
       {state === 'updating' && <progress aria-label={t('İndirme ilerlemesi · {library}', {library: t(catalog.title)})}/>}
     </div>
     <dl>
-      <dt>{t('Kaynak URL')}</dt>
-      <dd data-tour="library-source-urls">
-        {library ? <ul className="library-source-urls">
-          {library.download_sources[catalog.id].map(source => <li key={source.url}>
-            <a href={source.url} target="_blank" rel="noopener noreferrer">
-              <span>{source.name}</span>
-              <small>{source.url}</small>
-            </a>
-          </li>)}
-        </ul> : '—'}
-      </dd>
       <dt>{t('Son kontrol')}</dt><dd>{checkedAt ?
         <time dateTime={checkedAt}>{format.format(new Date(checkedAt))}</time> : t('Yerel liste yok')}</dd>
     </dl>
+    {library && <details className="library-sources">
+      <summary data-tour="library-source-urls">
+        <Link2 size={16} aria-hidden="true"/>
+        <span>{t('Kaynak URL')}</span>
+        <span className="library-count">{library.download_sources[catalog.id].length}</span>
+        <ChevronDown size={16} aria-hidden="true"/>
+      </summary>
+      <ul className="library-source-urls">
+        {library.download_sources[catalog.id].map(source => <li key={source.url}>
+          <a href={source.url} target="_blank" rel="noopener noreferrer">
+            <span>{source.name}</span>
+            <small>{source.url}</small>
+          </a>
+        </li>)}
+      </ul>
+    </details>}
   </article>
 }

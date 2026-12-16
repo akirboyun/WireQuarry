@@ -344,3 +344,55 @@ def test_http_findings_follow_each_request_and_response_on_same_connection(tmp_p
             assert clean["id"] not in {row["id"] for row in rows}
             output = client.post(root + "/export", json={"web": condition, "format": "json", "records": True})
             assert clean["id"] not in {row["id"] for row in output.json()}
+
+
+def test_classification_progress_and_failed_commit_keep_previous_results(monkeypatch, tmp_path, local_domain_categories):
+    from threading import Event
+    from wirequarry import domain_categories, web_classification
+
+    library = "/libraries/hostlists"
+    endpoint = library + "/update?library=categories"
+    with TestClient(create_app(tmp_path)) as client:
+        sid = upload(client, web_capture())
+        assert wait(client, sid)["status"] == "ready"
+        root = f"/sessions/{sid}"
+        status = root + "/web-classification"
+        assert client.post(endpoint).status_code == 202
+        first = wait_library(client, 1)
+        assert first["classification"] == dict(completed_captures=1, total_captures=1, failed_captures=0,
+                                               processed_records=4, total_records=4)
+        previous = client.get(status).json()
+        assert previous["classification"] is None
+        monkeypatch.setattr(domain_categories, "refresh", lambda _: domain_categories.Snapshot(
+            "2026-01-01T00:00:00Z", [["ads.example.test", True, "news", "Test", domain_categories.ADGUARD]]))
+        scanned, release = Event(), Event()
+        original = web_classification.scan_rows
+
+        def fail_before_commit(*args):
+            original(*args)
+            scanned.set()
+            assert release.wait(8)
+            raise RuntimeError("simulated failure")
+
+        monkeypatch.setattr(web_classification, "scan_rows", fail_before_commit)
+        try:
+            assert client.post(endpoint).status_code == 202
+            assert scanned.wait(8)
+            state = client.get(library).json()
+            assert state["library_updates"]["categories"]["state"] == "processing"
+            assert state["classification"]["completed_captures"] == 0
+            assert state["classification"]["processed_records"] == 4
+            assert client.get(status).json()["classification"] == state["classification"]
+        finally:
+            release.set()
+        failed = wait_library(client, first["finished"] + 1)
+        assert failed["library_updates"]["categories"]["state"] == "error"
+        assert failed["classification"]["failed_captures"] == 1
+        assert client.get(status).json() == previous
+        assert client.get(root + "/http").json()["items"][0]["category_tags"][0]["category"] == "shopping"
+        monkeypatch.setattr(web_classification, "scan_rows", original)
+        assert client.post(endpoint).status_code == 202
+        retried = wait_library(client, failed["finished"] + 1)
+        assert retried["library_updates"]["categories"]["state"] == "success"
+        assert client.get(status).json()["revision"] != previous["revision"]
+        assert client.get(root + "/http").json()["items"][0]["category_tags"][0]["category"] == "news"

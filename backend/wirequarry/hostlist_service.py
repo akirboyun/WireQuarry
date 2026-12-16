@@ -84,6 +84,8 @@ class HostlistService:
         self.requested_downloads = set()
         self.finished = 0
         self.web_revision = 0
+        self.classification = None
+        self.current_capture = None
         self.added = 0
         self.errors = []
         self.task = None
@@ -144,7 +146,7 @@ class HostlistService:
                 "web_sources": [feed.public() for feed in self.web.feeds] if self.web else [],
                 "network_enabled": self.network_enabled, "network_locked": not self.network_allowed,
                 "downloads_enabled": {name: name in self.enabled_downloads for name in DOWNLOAD_SETTINGS},
-                "library_updates": self.library_updates.copy(), "download_sources": DOWNLOAD_SOURCES,
+                "classification": self.classification, "library_updates": self.library_updates.copy(), "download_sources": DOWNLOAD_SOURCES,
                 "automatic_enabled": self.network_enabled and self.automatic,
                 "categories_checked_at": self.categories.checked_at if self.categories else None,
                 "ut1_checked_at": self.ut1.checked_at if self.ut1 else None,
@@ -157,7 +159,7 @@ class HostlistService:
             return
         if requested is not None:
             requested = requested & self.enabled_downloads
-            requested = {name for name in requested if self.library_updates[name]["state"] not in ("queued", "updating")}
+            requested = {name for name in requested if self.library_updates[name]["state"] not in ("queued", "updating", "processing")}
             for name in requested:
                 self.library_updates[name] = {"state": "queued"}
         if self.task and not self.task.done():
@@ -176,12 +178,18 @@ class HostlistService:
                 await self.run_once(requested, preferred)
             except Exception:
                 log.exception("Hostlist job failed")
-                self.errors = [SCAN_FAILED]
-                for name in self.requested_downloads:
-                    if self.library_updates[name]["state"] == "queued":
-                        self.library_updates[name] = {"state": "error", "error": SCAN_FAILED}
+                errors = []
+                for name, status in self.library_updates.items():
+                    if status["state"] in ("updating", "processing") or (
+                            status["state"] == "queued" and name in self.requested_downloads):
+                        error = SCAN_FAILED if name == "dns" else WEB_SCAN_FAILED
+                        self.library_updates[name] = {"state": "error", "error": error}
+                        if error not in errors:
+                            errors.append(error)
+                self.errors = errors or [{"counting": DOMAIN_SCAN_FAILED, "scanning": SCAN_FAILED}.get(self.phase, WEB_SCAN_FAILED)]
                 self.finished += 1
             finally:
+                self.current_capture = None
                 self.phase = "idle"
                 self.requested_downloads = set()
             if not self.queued_downloads or self.stopping:
@@ -222,6 +230,7 @@ class HostlistService:
                 )
         had_downloads = bool(self.downloads)
         if had_downloads:
+            self.classification = None
             self.phase = "updating"
         errors = [error for error in await asyncio.gather(*self.downloads.values()) if error]
         self.downloads.clear()
@@ -243,24 +252,21 @@ class HostlistService:
                     self.scan_retry[sid] = monotonic() + RETRY_SECONDS
                     if SCAN_FAILED not in errors:
                         errors.append(SCAN_FAILED)
+        self.finish_processing(True, SCAN_FAILED if SCAN_FAILED in errors else None)
         combined = self.category_catalog()
         if self.web or combined.catalogs:
             generation = "v3:" + ":".join(snapshot.generation if snapshot else "-" for snapshot in (self.web, combined))
             pending = await asyncio.to_thread(web_classification.pending_sessions, self.engine, generation, preferred)
-            for sid in pending:
-                if self.stopping or (not force and monotonic() < self.web_scan_retry.get(sid, 0)):
-                    continue
+            eligible = [sid for sid in pending if force or monotonic() >= self.web_scan_retry.get(sid, 0)]
+            if eligible:
                 self.phase = "classifying"
+                self.classification = None
                 scanned = True
-                try:
-                    if await asyncio.to_thread(web_classification.scan_session, self.engine, sid, generation, self.web, combined):
-                        self.web_revision += 1
-                    self.web_scan_retry.pop(sid, None)
-                except Exception:
-                    log.exception("Web filter scan failed for session %s", sid)
-                    self.web_scan_retry[sid] = monotonic() + RETRY_SECONDS
-                    if WEB_SCAN_FAILED not in errors:
-                        errors.append(WEB_SCAN_FAILED)
+                if not await self.classify(eligible, generation, combined):
+                    errors.append(WEB_SCAN_FAILED)
+            if len(eligible) < len(pending) and WEB_SCAN_FAILED not in errors:
+                errors.append(WEB_SCAN_FAILED)
+        self.finish_processing(False, WEB_SCAN_FAILED if WEB_SCAN_FAILED in errors else None)
         pending_counts = await asyncio.to_thread(web_domains.pending_sessions, self.engine, preferred)
         for sid in pending_counts:
             if self.stopping or (not force and monotonic() < self.domain_scan_retry.get(sid, 0)):
@@ -273,6 +279,49 @@ class HostlistService:
             self.errors = errors
             self.added = added
             self.finished += 1
+
+    def finish_processing(self, dns, error):
+        for name, status in self.library_updates.items():
+            if (name == "dns") == dns and status["state"] == "processing":
+                self.library_updates[name] = ({"state": "error", "error": error}
+                                              if error else {"state": "success"})
+
+    async def classify(self, pending, generation, combined):
+        counts = await asyncio.to_thread(web_classification.record_counts, self.engine, pending)
+        total = sum(counts.values())
+        completed = records = failures = 0
+
+        def report(processed):
+            # Publish snapshots, not mutable counters shared with the API threads.
+            self.current_capture = (sid, processed, counts.get(sid, 0))
+            self.classification = dict(total_captures=len(pending), completed_captures=completed,
+                                       total_records=total, processed_records=records + processed,
+                                       failed_captures=failures)
+
+        for sid in pending:
+            if self.stopping:
+                return False
+            report(0)
+            try:
+                saved = await asyncio.to_thread(web_classification.scan_session, self.engine, sid,
+                                                generation, self.web, combined, report)
+                if saved:
+                    self.web_revision += 1
+                    completed += 1
+                    records += counts.get(sid, 0)
+                else:
+                    failures += 1
+                self.web_scan_retry.pop(sid, None)
+            except Exception:
+                log.exception("Web filter scan failed for session %s", sid)
+                self.web_scan_retry[sid] = monotonic() + RETRY_SECONDS
+                failures += 1
+            finally:
+                self.current_capture = None
+                self.classification = dict(total_captures=len(pending), completed_captures=completed,
+                                           total_records=total, processed_records=records,
+                                           failed_captures=failures)
+        return not failures
 
     async def refresh_library(self, name, refresh, cache, retry, scan_retry, error, args):
         previous = getattr(self, cache)
@@ -287,7 +336,7 @@ class HostlistService:
             self.library_updates[name] = {"state": "error", "error": error}
             return error
         setattr(self, retry, 0)
-        self.library_updates[name] = {"state": "success"}
+        self.library_updates[name] = {"state": "processing"}
         return None
 
     def start_domain_index(self, sid):

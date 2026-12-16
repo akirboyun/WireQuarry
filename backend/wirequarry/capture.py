@@ -215,7 +215,9 @@ def decode(frame, *, locate_payload=False):
     else:
         packet.details["linktype"] = frame.linktype
     if isinstance(data, dpkt.arp.ARP):
-        packet.src_mac, packet.dst_mac = mac(data.sha), mac(data.tha)
+        if frame.linktype != 1:
+            packet.src_mac, packet.dst_mac = mac(data.sha), mac(data.tha)
+        packet.details.update(arp_sender=mac(data.sha), arp_target=mac(data.tha))
         packet.src_ip, packet.dst_ip = str(ipaddress.ip_address(data.spa)), str(ipaddress.ip_address(data.tpa))
         packet.details["arp_op"] = data.op
         packet.protocol = "ARP"
